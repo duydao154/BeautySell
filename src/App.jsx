@@ -10,6 +10,7 @@ import AdminProductEdit from '@/pages/AdminProductEdit'
 import AdminProductNew from '@/pages/AdminProductNew'
 import AdminBulkImport from '@/pages/AdminBulkImport'
 import AdminProducts from '@/pages/AdminProducts'
+import AdminPurchases from '@/pages/AdminPurchases'
 import Cart, { CartRedirect } from '@/pages/Cart'
 import Home from '@/pages/Home'
 import ProductDetail from '@/pages/ProductDetail'
@@ -40,6 +41,7 @@ function App() {
         <Route path="products/new" element={<AdminProductNew />} />
         <Route path="products/import" element={<AdminBulkImport />} />
         <Route path="products/:id/edit" element={<AdminProductEdit />} />
+        <Route path="purchases" element={<AdminPurchases />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="categories" element={<AdminCategories />} />
       </Route>

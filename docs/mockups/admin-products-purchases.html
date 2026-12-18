@@ -1,0 +1,376 @@
+<title>Admin Products Purchases</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: copy of the BeautySell admin shell (header + nav + products table) with expandable purchase rows. Light-only, like the app. */
+:root {
+  --color-primary: #ff6b4a;
+  --color-primary-dark: #e8512f;
+  --color-secondary: #14b8a6;
+  --color-bg: #fffbf7;
+  --color-surface: #ffffff;
+  --color-border: #f0e9e2;
+  --color-text: #221f2e;
+  --color-text-muted: #6b7280;
+  --color-success: #16a34a;
+  --color-sold-out: #e53e3e;
+  --color-warning: #f59e0b;
+  --color-note-bg: #fff4d6;
+  --color-note-text: #7a5300;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --shadow-card: 0 2px 12px rgba(34, 31, 46, 0.08);
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: #f6f1ec;
+  -webkit-font-smoothing: antialiased;
+}
+.root {
+  width: 1126px;
+  max-width: 100%;
+  min-height: 100svh;
+  margin: 0 auto;
+  background: var(--color-bg);
+  border-inline: 1px solid var(--color-border);
+}
+.gutter {
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.note {
+  background: var(--color-note-bg);
+  color: var(--color-note-text);
+  font-size: 13px;
+  padding-block: 8px;
+}
+.note b { font-weight: 600; }
+.page-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding-block: 16px; }
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-primary); }
+.shop-name { margin: 2px 0 0; font-size: 14px; font-weight: 500; }
+.head-actions { display: flex; gap: 12px; align-items: center; }
+select, .btn {
+  font: inherit; font-size: 14px; font-weight: 500;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+}
+select { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; text-decoration: none; }
+.btn-outline { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+.btn-outline:hover { background: var(--color-bg); }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+nav { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border); display: flex; gap: 24px; flex-wrap: wrap; }
+.nav-link { font-size: 14px; font-weight: 500; color: var(--color-text-muted); text-decoration: none; }
+.nav-link--active { color: var(--color-primary); }
+main { padding-block: 32px; }
+.title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.page-title { margin: 0; font-size: 30px; font-weight: 600; }
+.btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.table-wrap { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
+.table { width: 100%; min-width: 1000px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th {
+  padding: 12px 16px; font-size: 12px; font-weight: 500; text-align: left;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted);
+  background: var(--color-bg); border-bottom: 1px solid var(--color-border); white-space: nowrap;
+}
+.table > tbody > tr > td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.table > tbody > tr:last-child > td { border-bottom: none; }
+.muted { color: var(--color-text-muted); }
+.nowrap { white-space: nowrap; }
+.xs { font-size: 12px; }
+.thumb { width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--color-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.thumb span { width: 22px; height: 34px; border-radius: 4px 4px 6px 6px; }
+.name { font-weight: 500; }
+.toggle {
+  margin-top: 6px; display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-size: 12px; font-weight: 500; color: var(--color-primary);
+  background: none; border: none; padding: 0; cursor: pointer;
+}
+.toggle:hover { color: var(--color-primary-dark); }
+.toggle:focus-visible, .btn:focus-visible, select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.chev { display: inline-block; transition: transform 0.15s ease; }
+.toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+.range { font-size: 12px; color: var(--color-text-muted); }
+.range-flag { color: var(--color-warning); }
+.badge { display: inline-flex; padding: 4px 10px; font-size: 12px; font-weight: 500; border-radius: 9999px; white-space: nowrap; }
+.badge-success { background: color-mix(in srgb, var(--color-success) 15%, white); color: var(--color-success); }
+.badge-sold-out { background: var(--color-sold-out); color: #fff; }
+.link { color: var(--color-primary); font-weight: 500; text-decoration: none; font-size: 14px; }
+.danger { color: var(--color-sold-out); font-size: 14px; font-weight: 500; background: none; border: none; padding: 0; margin-left: 16px; cursor: pointer; font-family: inherit; }
+.neg { color: var(--color-sold-out); }
+
+tr.history > td { background: var(--color-bg); padding: 0 16px 16px 80px !important; }
+.history-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; }
+.history-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--color-border); font-size: 13px; }
+.history-head b { font-weight: 600; }
+.ph { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ph th { padding: 8px 14px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); text-align: left; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.ph td { padding: 8px 14px; border-bottom: 1px solid var(--color-border); }
+.ph tr:last-child td { border-bottom: none; }
+.ph .r { text-align: right; }
+.ph tr.latest td { background: color-mix(in srgb, var(--color-primary) 6%, white); }
+.tag { display: inline-flex; margin-left: 8px; padding: 1px 8px; font-size: 11px; font-weight: 500; border-radius: 9999px; background: color-mix(in srgb, var(--color-primary) 15%, white); color: var(--color-primary-dark); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.empty-note { padding: 12px 14px; font-size: 13px; color: var(--color-text-muted); }
+.sub { margin: 4px 0 0; font-size: 14px; color: var(--color-text-muted); }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; min-width: 140px; }
+.stat .k { font-size: 12px; color: var(--color-text-muted); }
+.stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.view[hidden] { display: none !important; }
+.search { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); min-width: 0; width: 260px; max-width: 100%; }
+.table.narrow { min-width: 760px; }
+.reserved { color: var(--color-warning); margin-left: 6px; }
+</style>
+
+<div class="root">
+  <div class="note gutter"><b>Mockup.</b> Purchase rows for Génifique and Derma Control come from your receipts. Selling prices, stock counts and the other products are example values.</div>
+
+  <header class="page-header gutter">
+    <div class="head-row">
+      <div>
+        <p class="brand-label">Admin</p>
+        <p class="shop-name">Beauty Shop</p>
+      </div>
+      <div class="head-actions">
+        <select id="lang" aria-label="Language"><option>English</option><option>Tiếng Việt</option></select>
+        <button class="btn btn-outline" type="button">Sign out</button>
+      </div>
+    </div>
+    <nav>
+      <a class="nav-link" href="#products" data-dead>Dashboard</a>
+      <a class="nav-link" href="#products" data-view="products">Products</a>
+      <a class="nav-link" href="#purchases" data-view="purchases">Purchases</a>
+      <a class="nav-link" href="#products" data-dead>Orders</a>
+      <a class="nav-link" href="#products" data-dead>Categories</a>
+    </nav>
+  </header>
+
+  <!-- PRODUCTS: the sale table, as before (no cost data) -->
+  <main class="gutter view" id="view-products">
+    <div class="title-row">
+      <h1 class="page-title">Products</h1>
+      <div class="btns">
+        <a class="btn btn-outline" href="#products" data-dead>Bulk Import</a>
+        <a class="btn btn-primary" href="#products" data-dead>Add Product</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table narrow">
+        <thead>
+          <tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Quantity</th><th>Status</th><th style="text-align:right">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="thumb"><span style="background:#2b2230"></span></div></td>
+            <td><div class="name">Lancôme Génifique Ultimate Set</div><div class="xs muted">EAN 3614274654332</div></td>
+            <td class="muted">Skincare</td>
+            <td class="muted nowrap">€69.00</td>
+            <td class="muted">12 total</td>
+            <td><span class="badge badge-success">Available</span></td>
+            <td class="nowrap" style="text-align:right"><a class="link" href="#products" data-dead>Edit</a><button class="danger" type="button">Delete</button></td>
+          </tr>
+          <tr>
+            <td><div class="thumb"><span style="background:#d9e8f0"></span></div></td>
+            <td><div class="name">L'Oréal Derma Control Niacinamide Serum 30ml</div><div class="xs muted">EAN 3600524195632</div></td>
+            <td class="muted">Skincare</td>
+            <td class="muted nowrap">€7.13</td>
+            <td class="muted">3 total<span class="reserved">(1 reserved, 2 free)</span></td>
+            <td><span class="badge badge-success">Available</span></td>
+            <td class="nowrap" style="text-align:right"><a class="link" href="#products" data-dead>Edit</a><button class="danger" type="button">Delete</button></td>
+          </tr>
+          <tr>
+            <td><div class="thumb"><span style="background:#f1c6cf"></span></div></td>
+            <td><div class="name">Example: Maybelline Lash Sensational Mascara</div><div class="xs muted">EAN 3600000000001</div></td>
+            <td class="muted">Makeup</td>
+            <td class="muted nowrap">€12.00</td>
+            <td class="muted">2 total</td>
+            <td><span class="badge badge-success">Available</span></td>
+            <td class="nowrap" style="text-align:right"><a class="link" href="#products" data-dead>Edit</a><button class="danger" type="button">Delete</button></td>
+          </tr>
+          <tr>
+            <td><div class="thumb"><span style="background:#e9e2f5"></span></div></td>
+            <td><div class="name">Example: product added by hand</div></td>
+            <td class="muted">Haircare</td>
+            <td class="muted nowrap">€15.00</td>
+            <td class="muted">0 total</td>
+            <td><span class="badge badge-sold-out">Sold out</span></td>
+            <td class="nowrap" style="text-align:right"><a class="link" href="#products" data-dead>Edit</a><button class="danger" type="button">Delete</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- PURCHASES: what you paid, one row per product, receipt lines expand underneath -->
+  <main class="gutter view" id="view-purchases" hidden>
+    <div class="title-row">
+      <div>
+        <h1 class="page-title">Purchases</h1>
+        <p class="sub">What you paid per receipt. Only products with at least one purchase are listed.</p>
+      </div>
+      <input class="search" id="purchase-search" type="search" placeholder="Search name or EAN" aria-label="Search purchases">
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Receipt lines</div><div class="v">160</div></div>
+      <div class="stat"><div class="k">Units bought</div><div class="v">304</div></div>
+      <div class="stat"><div class="k">Products</div><div class="v">85</div></div>
+      <div class="stat"><div class="k">Cost changed</div><div class="v">4</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table" id="purchase-table">
+        <thead>
+          <tr><th>Image</th><th>Product</th><th>Bought</th><th>Latest cost</th><th>Cost range</th><th>RRP</th><th>Sale price</th><th>Margin</th></tr>
+        </thead>
+        <tbody>
+          <tr data-search="génifique genifique lancôme 3614274654332">
+            <td><div class="thumb"><span style="background:#2b2230"></span></div></td>
+            <td>
+              <div class="name">Lancôme Génifique Ultimate Set</div>
+              <div class="xs muted">EAN 3614274654332</div>
+              <button class="toggle" type="button" aria-expanded="true" aria-controls="h-gen"><span class="chev">▸</span> 8 purchases</button>
+            </td>
+            <td class="muted nowrap">12 units</td>
+            <td class="nowrap">€31.27</td>
+            <td class="nowrap"><span class="range-flag">●</span> €19.40 – €36.36</td>
+            <td class="muted nowrap">€78.18</td>
+            <td class="muted nowrap">€69.00</td>
+            <td class="nowrap">€37.73 <span class="muted">(55%)</span></td>
+          </tr>
+          <tr class="history" id="h-gen">
+            <td colspan="8">
+              <div class="history-card">
+                <div class="history-head">
+                  <span><b>Receipt lines</b> <span class="muted">· 12 units over 8 lines</span></span>
+                  <span class="muted">Latest cost and RRP use the newest line</span>
+                </div>
+                <table class="ph">
+                  <thead><tr><th>Date</th><th>Order</th><th class="r">Qty</th><th class="r">Unit cost</th><th class="r">RRP</th><th class="r">Discount</th><th class="r">Line total</th></tr></thead>
+                  <tbody>
+                    <tr class="latest"><td>01.10.2026<span class="tag">Latest</span></td><td class="mono">FDA0128623</td><td class="r">2</td><td class="r">€31.27</td><td class="r">€78.18</td><td class="r">60%</td><td class="r">€62.54</td></tr>
+                    <tr><td>01.10.2026</td><td class="mono">FDA0126875</td><td class="r">1</td><td class="r">€31.27</td><td class="r">€78.18</td><td class="r">60%</td><td class="r">€31.27</td></tr>
+                    <tr><td>01.10.2026</td><td class="mono">FDA0122380</td><td class="r">1</td><td class="r">€31.27</td><td class="r">€78.18</td><td class="r">60%</td><td class="r">€31.27</td></tr>
+                    <tr><td>25.06.2026</td><td class="mono">FDA0100961</td><td class="r">1</td><td class="r">€19.40</td><td class="r">€77.62</td><td class="r">75%</td><td class="r">€19.40</td></tr>
+                    <tr><td>25.06.2026</td><td class="mono">FDA0099924</td><td class="r">3</td><td class="r">€19.40</td><td class="r">€77.62</td><td class="r">75%</td><td class="r">€58.20</td></tr>
+                    <tr><td>06.05.2026</td><td class="mono">FDA0080873</td><td class="r">2</td><td class="r">€36.36</td><td class="r">€90.90</td><td class="r">60%</td><td class="r">€72.72</td></tr>
+                    <tr><td>15.04.2026</td><td class="mono">FDA0081789</td><td class="r">1</td><td class="r">€36.36</td><td class="r">€90.90</td><td class="r">60%</td><td class="r">€36.36</td></tr>
+                    <tr><td>15.04.2026</td><td class="mono">FDA0080381</td><td class="r">1</td><td class="r">€36.36</td><td class="r">€90.90</td><td class="r">60%</td><td class="r">€36.36</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-search="derma control niacinamide l'oréal loreal 3600524195632">
+            <td><div class="thumb"><span style="background:#d9e8f0"></span></div></td>
+            <td>
+              <div class="name">L'Oréal Derma Control Niacinamide Serum 30ml</div>
+              <div class="xs muted">EAN 3600524195632</div>
+              <button class="toggle" type="button" aria-expanded="false" aria-controls="h-derma"><span class="chev">▸</span> 2 purchases</button>
+            </td>
+            <td class="muted nowrap">3 units</td>
+            <td class="nowrap">€2.85</td>
+            <td class="nowrap"><span class="range-flag">●</span> €2.85 – €3.07</td>
+            <td class="muted nowrap">€11.40</td>
+            <td class="muted nowrap">€7.13</td>
+            <td class="nowrap">€4.28 <span class="muted">(60%)</span></td>
+          </tr>
+          <tr class="history" id="h-derma" hidden>
+            <td colspan="8">
+              <div class="history-card">
+                <div class="history-head">
+                  <span><b>Receipt lines</b> <span class="muted">· 3 units over 2 lines</span></span>
+                  <span class="muted">Latest cost and RRP use the newest line</span>
+                </div>
+                <table class="ph">
+                  <thead><tr><th>Date</th><th>Order</th><th class="r">Qty</th><th class="r">Unit cost</th><th class="r">RRP</th><th class="r">Discount</th><th class="r">Line total</th></tr></thead>
+                  <tbody>
+                    <tr class="latest"><td>25.06.2026<span class="tag">Latest</span></td><td class="mono">FDA0102208</td><td class="r">2</td><td class="r">€2.85</td><td class="r">€11.40</td><td class="r">75%</td><td class="r">€5.70</td></tr>
+                    <tr><td>10.04.2026</td><td class="mono">FDA0095929</td><td class="r">1</td><td class="r">€3.07</td><td class="r">€12.29</td><td class="r">75%</td><td class="r">€3.07</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-search="example maybelline lash sensational mascara 3600000000001">
+            <td><div class="thumb"><span style="background:#f1c6cf"></span></div></td>
+            <td>
+              <div class="name">Example: Maybelline Lash Sensational Mascara</div>
+              <div class="xs muted">EAN 3600000000001</div>
+              <button class="toggle" type="button" aria-expanded="false" aria-controls="h-one"><span class="chev">▸</span> 1 purchase</button>
+            </td>
+            <td class="muted nowrap">2 units</td>
+            <td class="nowrap">€4.80</td>
+            <td class="muted">—</td>
+            <td class="muted nowrap">€12.99</td>
+            <td class="muted nowrap">€12.00</td>
+            <td class="nowrap">€7.20 <span class="muted">(60%)</span></td>
+          </tr>
+          <tr class="history" id="h-one" hidden>
+            <td colspan="8">
+              <div class="history-card">
+                <table class="ph">
+                  <thead><tr><th>Date</th><th>Order</th><th class="r">Qty</th><th class="r">Unit cost</th><th class="r">RRP</th><th class="r">Discount</th><th class="r">Line total</th></tr></thead>
+                  <tbody>
+                    <tr class="latest"><td>01.10.2026<span class="tag">Latest</span></td><td class="mono">FDA0000000</td><td class="r">2</td><td class="r">€4.80</td><td class="r">€12.99</td><td class="r">63%</td><td class="r">€9.60</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+function show(view) {
+  if (view !== 'purchases') view = 'products';
+  document.getElementById('view-products').hidden = view !== 'products';
+  document.getElementById('view-purchases').hidden = view !== 'purchases';
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.classList.toggle('nav-link--active', a.dataset.view === view);
+  });
+}
+show(location.hash.slice(1));
+window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+
+document.querySelectorAll('.toggle').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var row = document.getElementById(b.getAttribute('aria-controls'));
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    row.hidden = !open;
+  });
+});
+
+document.querySelectorAll('[data-dead]').forEach(function (a) {
+  a.addEventListener('click', function (e) { e.preventDefault(); });
+});
+
+document.getElementById('purchase-search').addEventListener('input', function (e) {
+  var q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#purchase-table tr[data-search]').forEach(function (tr) {
+    var match = !q || tr.dataset.search.indexOf(q) !== -1;
+    tr.hidden = !match;
+    var btn = tr.querySelector('.toggle');
+    var hist = btn && document.getElementById(btn.getAttribute('aria-controls'));
+    if (hist) hist.hidden = !match || btn.getAttribute('aria-expanded') !== 'true';
+  });
+});
+</script>

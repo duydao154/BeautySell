@@ -63,6 +63,9 @@ function AdminLayoutShell() {
             <NavLink to="/admin/products" className={navLinkClass}>
               {t('nav.products')}
             </NavLink>
+            <NavLink to="/admin/purchases" className={navLinkClass}>
+              {t('nav.purchases')}
+            </NavLink>
             <NavLink to="/admin/orders" className={navLinkClass}>
               {t('nav.orders')}
             </NavLink>

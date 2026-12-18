@@ -1,0 +1,15 @@
+# Supabase configuration — copy to `.envrc` and fill in real values.
+# `.envrc` is gitignored; this template is committed and must contain NO secrets.
+# Values: Supabase Dashboard → Connect (or Project Settings → API).
+
+# --- Required: read by Vite (VITE_ vars are bundled into the browser) ---
+# Use the anon/public key only, never the service_role key.
+export VITE_SUPABASE_URL=
+export VITE_SUPABASE_ANON_KEY=
+
+# --- Storage bucket for product images (code default: product-images; this project uses e-commerce) ---
+export VITE_SUPABASE_STORAGE_BUCKET=e-commerce
+
+# --- Optional: Postgres connection string for schema dumps (pg_dump/psql) ---
+# Full DB access; NOT VITE_-prefixed so it never reaches the browser.
+# export SUPABASE_DB_URL=
