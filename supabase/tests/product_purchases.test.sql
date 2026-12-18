@@ -67,7 +67,7 @@ exception when insufficient_privilege then raise notice 'PASS other_owner_hidden
 end $$;
 select set_config('request.jwt.claim.sub', :OWNER_A, true);
 select case when count(*) = 1 then 'PASS owner_sees_own' else 'FAIL owner_sees_own' end
-from public.product_purchases;
+from public.product_purchases where product_id = :A;
 insert into public.product_purchases (product_id, purchased_on, invoice_number, quantity, unit_cost, unit_rrp)
 values (:A, '2026-12-01', 'T-0006', 2, 20.00, 50.00);
 select case when cost_price = 20.00 then 'PASS owner_insert_syncs' else 'FAIL owner_insert_syncs' end
@@ -80,3 +80,34 @@ where table_schema = 'public' and table_name = 'products_public'
   and column_name in ('cost_price', 'rrp_price', 'unit_cost');
 
 rollback;
+
+-- Task 2: backfill of the L'Oréal receipt lines (needs the backfill migration loaded by run.sh).
+select case when count(*) = 160 then 'PASS backfill_count' else 'FAIL backfill_count ' || count(*) end
+from public.product_purchases pp join public.products p on p.id = pp.product_id
+join public.shops s on s.id = p.shop_id where s.slug = 'H-shop';
+
+select case when sum(quantity) = 304 then 'PASS backfill_units' else 'FAIL backfill_units ' || coalesce(sum(quantity), 0) end
+from public.product_purchases;
+
+select case when count(*) = 8 and sum(pp.quantity) = 12
+             and array_agg(distinct pp.unit_cost order by pp.unit_cost) = array[19.40, 31.27, 36.36]::numeric[]
+       then 'PASS genifique_history_rows' else 'FAIL genifique_history_rows' end
+from public.product_purchases pp join public.products p on p.id = pp.product_id
+where p.ean = '3614274654332';
+
+select case when pp.invoice_number = '5101519077' and pp.purchased_on = '2026-11-21'
+             and p.cost_price = 31.27 and p.rrp_price = 78.18
+       then 'PASS genifique_history_latest' else 'FAIL genifique_history_latest' end
+from public.products p
+left join lateral (select * from public.product_purchases x where x.product_id = p.id
+              order by x.purchased_on desc, x.invoice_number desc limit 1) pp on true
+where p.ean = '3614274654332';
+
+select case when count(*) = 0 then 'PASS backfill_no_shipping' else 'FAIL backfill_no_shipping' end
+from public.product_purchases where order_number is null or invoice_number !~ '^[0-9]+$';
+
+\set QUIET on
+\i /t/11_20261218140100_backfill_loreal_purchases.sql
+\set QUIET off
+select case when count(*) = 160 then 'PASS rerun_idempotent' else 'FAIL rerun_idempotent ' || count(*) end
+from public.product_purchases;
