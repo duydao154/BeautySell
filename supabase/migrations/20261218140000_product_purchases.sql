@@ -69,7 +69,8 @@ revoke all on function public.sync_product_latest_purchase() from public, anon, 
 -- Security: shop owners only, never anon.
 alter table public.product_purchases enable row level security;
 
-revoke all on public.product_purchases from public, anon;
+-- Supabase default privileges also grant TRUNCATE/REFERENCES/TRIGGER; TRUNCATE bypasses RLS, so grant only DML.
+revoke all on public.product_purchases from public, anon, authenticated;
 grant select, insert, update, delete on public.product_purchases to authenticated;
 
 drop policy if exists "Owners read own purchases" on public.product_purchases;

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict kNPmQ9TIlkghaNXgTSeNVPYkhPF6NfXiaHIqGP8Fl9wwP2PFVwk6IfgD5qoFo5Y
+\restrict CaWpgkCgtTrrTgGOyuA6LNpQXah8SzQ2y3zTIdAqrosEgOxjbnvg4zOwAmOYF73
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -41,6 +41,52 @@ CREATE TYPE public."USER_ROLE" AS ENUM (
     'Admin',
     'User'
 );
+
+
+--
+-- Name: ai_sales_summary(timestamp with time zone, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ai_sales_summary(p_from timestamp with time zone, p_to timestamp with time zone) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  with items as (
+    select
+      o.id as order_id,
+      oi.product_id,
+      p.name as product_name,
+      oi.quantity,
+      oi.quantity * oi.price_at_purchase as revenue
+    from public.orders o
+    join public.order_items oi on oi.order_id = o.id
+    left join public.products p on p.id = oi.product_id
+    where o.status = 'fulfilled'
+      and coalesce(o.fulfilled_at, o.created_at) >= p_from
+      and coalesce(o.fulfilled_at, o.created_at) < p_to
+  ),
+  top as (
+    select
+      coalesce(product_name, '(deleted product)') as product_name,
+      sum(quantity)::integer as quantity,
+      sum(revenue) as revenue
+    from items
+    group by product_id, product_name
+    order by sum(revenue) desc
+    limit 10
+  )
+  select jsonb_build_object(
+    'orderCount', (select count(distinct order_id) from items),
+    'revenue', coalesce((select sum(revenue) from items), 0),
+    'topProducts', coalesce(
+      (select jsonb_agg(
+         jsonb_build_object('productName', product_name, 'quantity', quantity, 'revenue', revenue)
+         order by revenue desc)
+       from top),
+      '[]'::jsonb
+    )
+  );
+$$;
 
 
 --
@@ -357,6 +403,46 @@ end;
 $$;
 
 
+--
+-- Name: sync_product_latest_purchase(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sync_product_latest_purchase() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+declare
+  v_product_ids uuid[];
+  v_id uuid;
+begin
+  if tg_op = 'DELETE' then
+    v_product_ids := array[old.product_id];
+  elsif tg_op = 'UPDATE' and new.product_id is distinct from old.product_id then
+    v_product_ids := array[old.product_id, new.product_id];
+  else
+    v_product_ids := array[new.product_id];
+  end if;
+
+  foreach v_id in array v_product_ids loop
+    update public.products p
+       set cost_price = latest.unit_cost,
+           rrp_price  = latest.unit_rrp
+      from (select 1) dummy
+      left join lateral (
+        select pp.unit_cost, pp.unit_rrp
+          from public.product_purchases pp
+         where pp.product_id = v_id
+         order by pp.purchased_on desc, pp.invoice_number desc
+         limit 1
+      ) latest on true
+     where p.id = v_id;
+  end loop;
+
+  return null;
+end;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -403,6 +489,28 @@ CREATE TABLE public.orders (
     expires_at timestamp with time zone DEFAULT (now() + '48:00:00'::interval),
     CONSTRAINT orders_channel_check CHECK ((channel = ANY (ARRAY['whatsapp'::text, 'facebook'::text]))),
     CONSTRAINT orders_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'fulfilled'::text, 'cancelled'::text, 'expired'::text])))
+);
+
+
+--
+-- Name: product_purchases; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.product_purchases (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    product_id uuid NOT NULL,
+    purchased_on date NOT NULL,
+    invoice_number text NOT NULL,
+    order_number text,
+    quantity integer NOT NULL,
+    unit_cost numeric(10,2) NOT NULL,
+    unit_rrp numeric(10,2),
+    discount_pct smallint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT product_purchases_discount_pct_check CHECK (((discount_pct >= 0) AND (discount_pct <= 100))),
+    CONSTRAINT product_purchases_quantity_check CHECK ((quantity > 0)),
+    CONSTRAINT product_purchases_unit_cost_check CHECK ((unit_cost >= (0)::numeric)),
+    CONSTRAINT product_purchases_unit_rrp_check CHECK ((unit_rrp >= (0)::numeric))
 );
 
 
@@ -516,6 +624,22 @@ ALTER TABLE ONLY public.orders
 
 
 --
+-- Name: product_purchases product_purchases_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.product_purchases
+    ADD CONSTRAINT product_purchases_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: product_purchases product_purchases_product_invoice_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.product_purchases
+    ADD CONSTRAINT product_purchases_product_invoice_key UNIQUE (product_id, invoice_number);
+
+
+--
 -- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -576,6 +700,13 @@ CREATE INDEX orders_shop_id_created_at_idx ON public.orders USING btree (shop_id
 
 
 --
+-- Name: product_purchases_product_date_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX product_purchases_product_date_idx ON public.product_purchases USING btree (product_id, purchased_on DESC);
+
+
+--
 -- Name: products_category_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -594,6 +725,13 @@ CREATE UNIQUE INDEX products_shop_id_ean_key ON public.products USING btree (sho
 --
 
 CREATE TRIGGER notify_order_created AFTER INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION public.notify_order_created();
+
+
+--
+-- Name: product_purchases product_purchases_sync_latest; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER product_purchases_sync_latest AFTER INSERT OR DELETE OR UPDATE ON public.product_purchases FOR EACH ROW EXECUTE FUNCTION public.sync_product_latest_purchase();
 
 
 --
@@ -626,6 +764,14 @@ ALTER TABLE ONLY public.order_items
 
 ALTER TABLE ONLY public.orders
     ADD CONSTRAINT orders_shop_id_fkey FOREIGN KEY (shop_id) REFERENCES public.shops(id);
+
+
+--
+-- Name: product_purchases product_purchases_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.product_purchases
+    ADD CONSTRAINT product_purchases_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE CASCADE;
 
 
 --
@@ -753,6 +899,44 @@ CREATE POLICY "Owners can view their shop orders" ON public.orders FOR SELECT US
 
 
 --
+-- Name: product_purchases Owners delete own purchases; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Owners delete own purchases" ON public.product_purchases FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
+   FROM public.products p
+  WHERE ((p.id = product_purchases.product_id) AND public.is_shop_owner(p.shop_id)))));
+
+
+--
+-- Name: product_purchases Owners insert own purchases; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Owners insert own purchases" ON public.product_purchases FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.products p
+  WHERE ((p.id = product_purchases.product_id) AND public.is_shop_owner(p.shop_id)))));
+
+
+--
+-- Name: product_purchases Owners read own purchases; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Owners read own purchases" ON public.product_purchases FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM public.products p
+  WHERE ((p.id = product_purchases.product_id) AND public.is_shop_owner(p.shop_id)))));
+
+
+--
+-- Name: product_purchases Owners update own purchases; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Owners update own purchases" ON public.product_purchases FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
+   FROM public.products p
+  WHERE ((p.id = product_purchases.product_id) AND public.is_shop_owner(p.shop_id))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.products p
+  WHERE ((p.id = product_purchases.product_id) AND public.is_shop_owner(p.shop_id)))));
+
+
+--
 -- Name: shops Users can create their own shop; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -778,6 +962,12 @@ ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: product_purchases; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.product_purchases ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: products; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -793,5 +983,5 @@ ALTER TABLE public.shops ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict kNPmQ9TIlkghaNXgTSeNVPYkhPF6NfXiaHIqGP8Fl9wwP2PFVwk6IfgD5qoFo5Y
+\unrestrict CaWpgkCgtTrrTgGOyuA6LNpQXah8SzQ2y3zTIdAqrosEgOxjbnvg4zOwAmOYF73
 

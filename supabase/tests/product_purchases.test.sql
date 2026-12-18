@@ -74,6 +74,11 @@ select case when cost_price = 20.00 then 'PASS owner_insert_syncs' else 'FAIL ow
 from public.products where id = :A;
 reset role;
 
+select case when count(*) = 0 then 'PASS authenticated_no_truncate' else 'FAIL authenticated_no_truncate' end
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'product_purchases'
+  and grantee in ('anon', 'authenticated') and privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER');
+
 select case when count(*) = 0 then 'PASS public_view_clean' else 'FAIL public_view_clean' end
 from information_schema.columns
 where table_schema = 'public' and table_name = 'products_public'
