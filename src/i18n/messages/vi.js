@@ -324,6 +324,7 @@ export default {
       low_stock: 'Đang kiểm tra tồn kho…',
       pending_orders: 'Đang kiểm tra đơn hàng chờ…',
       sales_summary: 'Đang tổng hợp doanh số…',
+      purchase_history: 'Đang tra cứu giá nhập…',
     },
     disclaimer: 'Trợ lý chỉ đọc được dữ liệu và câu trả lời có thể sai.',
     errors: {

@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { findProducts } from '../tools/findProducts.ts'
 import { lowStock } from '../tools/lowStock.ts'
 import { pendingOrders } from '../tools/pendingOrders.ts'
+import { purchaseHistory } from '../tools/purchaseHistory.ts'
 import { salesSummary } from '../tools/salesSummary.ts'
 
 /** One admin tool: what the model sees (name, description, schema) and how it runs. */
@@ -46,5 +47,12 @@ export const adminTools: AdminTool[] = [
       .object({ from: isoDate, to: isoDate })
       .refine((v) => v.from < v.to, { message: 'from must be before to' }),
     run: (db, { from, to }: { from: string; to: string }) => salesSummary(db, from, to),
+  },
+  {
+    name: 'purchase_history',
+    description:
+      'What the owner paid to buy (restock) a product from suppliers: each purchase with date, invoice number, quantity, unit cost, RRP and discount, plus total and average unit cost, compared with the current sale price. Use it for "what did I pay for X?", "what was my cost / margin on X?" or "when did I last buy X?". `product` is an EAN or a few words from the product name (every word must appear in the name). All amounts in EUR.',
+    input: z.object({ product: z.coerce.string().trim().min(2).max(100) }),
+    run: (db, { product }: { product: string }) => purchaseHistory(db, product),
   },
 ]

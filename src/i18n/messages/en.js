@@ -324,6 +324,7 @@ export default {
       low_stock: 'Checking stock levels…',
       pending_orders: 'Checking pending orders…',
       sales_summary: 'Adding up sales…',
+      purchase_history: 'Looking up purchase costs…',
     },
     disclaimer: 'The assistant can only read data, and its answers can be wrong.',
     errors: {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AssistantIcon from '@/components/admin/AssistantIcon'
 import { useI18n } from '@/i18n/useI18n'
 import { useAdminChatStore } from '@/store/adminChatStore'
 
@@ -43,9 +44,11 @@ export default function AdminAssistant() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn btn-primary fixed right-6 bottom-6 z-40 shadow-lg"
+        aria-label={t('adminAssistant.open')}
+        title={t('adminAssistant.open')}
+        className="btn btn-primary fixed right-6 bottom-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full! p-0! shadow-lg"
       >
-        {t('adminAssistant.open')}
+        <AssistantIcon className="h-7 w-7" />
       </button>
     )
   }
@@ -56,7 +59,12 @@ export default function AdminAssistant() {
       className="card fixed right-4 bottom-4 z-40 flex h-[min(36rem,calc(100vh-2rem))] w-[min(26rem,calc(100vw-2rem))] flex-col"
     >
       <header className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
-        <h2 className="text-sm font-semibold">{t('adminAssistant.title')}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <span className="text-[var(--color-primary)]">
+            <AssistantIcon />
+          </span>
+          {t('adminAssistant.title')}
+        </h2>
         <div className="flex gap-2">
           {messages.length > 0 && (
             <button type="button" onClick={reset} className="btn btn-outline text-xs">

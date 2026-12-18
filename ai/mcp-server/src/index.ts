@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod'
-import { findProducts, lowStock, pendingOrders, salesSummary } from '@beautysell/ai-core'
+import { findProducts, lowStock, pendingOrders, purchaseHistory, salesSummary } from '@beautysell/ai-core'
 import { signInFromEnv } from './auth.ts'
 
 // Local MCP server over stdio with 4 read-only admin tools.
@@ -75,6 +75,25 @@ server.registerTool(
     annotations: { readOnlyHint: true },
   },
   async ({ from, to }) => asText(await salesSummary(db, from, to)),
+)
+
+server.registerTool(
+  'purchase_history',
+  {
+    title: 'Purchase history',
+    description:
+      'What the owner paid to buy (restock) a product from suppliers: each purchase with date, invoice number, quantity, unit cost, RRP and discount, plus total and average unit cost, compared with the current sale price. Use it for "what did I pay for X?", "what was my cost / margin on X?" or "when did I last buy X?". All amounts in EUR.',
+    inputSchema: z.object({
+      product: z
+        .coerce.string()
+        .trim()
+        .min(2)
+        .max(100)
+        .describe('An EAN, or a few words from the product name (every word must appear in the name)'),
+    }),
+    annotations: { readOnlyHint: true },
+  },
+  async ({ product }) => asText(await purchaseHistory(db, product)),
 )
 
 await server.connect(new StdioServerTransport())
