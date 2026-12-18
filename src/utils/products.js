@@ -5,9 +5,25 @@ export async function fetchAdminProducts() {
     await supabase
       .from('products')
       .select(
-        'id, name, price, quantity, reserved_quantity, status, image_url, ean, cost_price, rrp_price, category:categories(name)',
+        'id, name, price, quantity, reserved_quantity, status, image_url, ean, category:categories(name)',
       )
       .order('name'),
+  )
+
+  return data ?? []
+}
+
+// Products with at least one purchase, each with its receipt lines (newest first).
+export async function fetchPurchaseOverview() {
+  const data = unwrap(
+    await supabase
+      .from('products')
+      .select(
+        'id, name, price, image_url, ean, cost_price, rrp_price, purchases:product_purchases!inner(id, purchased_on, invoice_number, order_number, quantity, unit_cost, unit_rrp, discount_pct)',
+      )
+      .order('name')
+      .order('purchased_on', { referencedTable: 'product_purchases', ascending: false })
+      .order('invoice_number', { referencedTable: 'product_purchases', ascending: false }),
   )
 
   return data ?? []

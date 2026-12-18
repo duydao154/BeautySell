@@ -552,3 +552,124 @@
   max-width: 28rem;
   padding: 1.5rem;
 }
+
+/* Purchases page */
+.purchase-search {
+  width: 16rem;
+  max-width: 100%;
+}
+
+.purchase-stat {
+  min-width: 9rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.purchase-stat__value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-toggle {
+  margin-top: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.purchase-toggle:hover {
+  color: var(--color-primary-dark);
+}
+
+.purchase-toggle__chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.purchase-toggle[aria-expanded='true'] .purchase-toggle__chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purchase-toggle__chevron {
+    transition: none;
+  }
+}
+
+.table .purchase-row > td {
+  padding: 0 1rem 1rem 5rem;
+  background: var(--color-bg);
+}
+
+.purchase-card {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.purchase-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.purchase-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-lines th {
+  padding: 0.5rem 0.875rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.purchase-lines td {
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.purchase-lines tr:last-child td {
+  border-bottom: none;
+}
+
+.purchase-lines .num {
+  text-align: right;
+}
+
+.purchase-lines__latest td {
+  background: color-mix(in srgb, var(--color-primary) 6%, white);
+}
+
+.purchase-tag {
+  display: inline-flex;
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-primary) 15%, white);
+  color: var(--color-primary-dark);
+}
