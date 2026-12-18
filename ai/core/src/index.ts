@@ -1,5 +1,7 @@
 export { ownerClient } from './ownerClient.ts'
 export { signInOwner } from './signInOwner.ts'
+export { verifyAccessToken, type VerifiedUser } from './auth/verifyAccessToken.ts'
+export { runAdminChat, type ChatEvent, type ChatMessage, type ChatUsage, type Locale } from './chat/adminChat.ts'
 export { findProducts, type FoundProduct } from './tools/findProducts.ts'
 export { lowStock, type LowStockProduct } from './tools/lowStock.ts'
 export { pendingOrders, type PendingOrder } from './tools/pendingOrders.ts'

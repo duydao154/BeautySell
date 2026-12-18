@@ -18,3 +18,7 @@ export VITE_SUPABASE_STORAGE_BUCKET=e-commerce
 # A TEST shop owner's login. Never put a real owner's password in a shared file.
 # export AI_OWNER_EMAIL=
 # export AI_OWNER_PASSWORD=
+
+# --- Optional: AI admin assistant, Phase 2 chat endpoint ---
+# Local dev server (ai/admin-chat-dev, `npm run dev`); later the Lambda function URL.
+# export VITE_ADMIN_CHAT_URL=http://127.0.0.1:8787/chat

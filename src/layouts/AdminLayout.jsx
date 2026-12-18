@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import AdminAssistant from '@/components/admin/AdminAssistant'
 import LanguageSelect from '@/components/ui/LanguageSelect'
 import { ShopProvider } from '@/context/ShopProvider'
 import { useAuth } from '@/hooks/useAuth'
@@ -89,6 +90,8 @@ function AdminLayoutShell() {
           <Outlet />
         )}
       </main>
+
+      {shop && <AdminAssistant />}
     </div>
   )
 }
