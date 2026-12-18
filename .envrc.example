@@ -7,8 +7,8 @@
 export VITE_SUPABASE_URL=
 export VITE_SUPABASE_ANON_KEY=
 
-# --- Optional: defaults to `product-images` ---
-# export VITE_SUPABASE_STORAGE_BUCKET=product-images
+# --- Storage bucket for product images (code default: product-images; this project uses e-commerce) ---
+export VITE_SUPABASE_STORAGE_BUCKET=e-commerce
 
 # --- Optional: Postgres connection string for schema dumps (pg_dump/psql) ---
 # Full DB access; NOT VITE_-prefixed so it never reaches the browser.
