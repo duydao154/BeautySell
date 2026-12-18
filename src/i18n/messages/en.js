@@ -215,6 +215,23 @@ export default {
     lineTotal: 'Line total',
   },
 
+  dashboard: {
+    revenue: 'Revenue',
+    revenueCaption7: 'Fulfilled orders, by day, last 7 days',
+    revenueCaption30: 'Fulfilled orders, by day, last 30 days',
+    revenueCaption90: 'Fulfilled orders, by week, last 90 days',
+    period: 'Period',
+    period7: '7 days',
+    period30: '30 days',
+    period90: '90 days',
+    vsPrevious: '{{pct}}% vs previous period',
+    noPrevious: 'No sales in the previous period',
+    noSales: 'No sales in this period yet. Revenue appears here when you mark orders as fulfilled.',
+    loading: 'Loading revenue…',
+    weekOf: 'Week of {{date}}',
+    chartLabel: 'Revenue chart: {{caption}}, total {{total}}',
+  },
+
   orderStatus: {
     pending: 'Pending',
     fulfilled: 'Fulfilled',

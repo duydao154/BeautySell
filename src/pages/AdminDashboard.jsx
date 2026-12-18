@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import RevenueCard from '@/components/dashboard/RevenueCard'
 import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 
@@ -12,7 +13,10 @@ export default function AdminDashboard() {
       <p className="page-subtitle">
         {t('admin.managing', { name: shop.name, slug: shop.slug })}
       </p>
-      <div className="mt-6 flex gap-4">
+      <div className="mt-6">
+        <RevenueCard />
+      </div>
+      <div className="mt-6 flex flex-wrap gap-4">
         <Link to="/admin/products" className="card card-link px-4 py-3 text-sm font-medium">
           {t('admin.manageProducts')}
         </Link>

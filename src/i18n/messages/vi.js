@@ -215,6 +215,23 @@ export default {
     lineTotal: 'Thành tiền',
   },
 
+  dashboard: {
+    revenue: 'Doanh thu',
+    revenueCaption7: 'Đơn đã hoàn tất, theo ngày, 7 ngày qua',
+    revenueCaption30: 'Đơn đã hoàn tất, theo ngày, 30 ngày qua',
+    revenueCaption90: 'Đơn đã hoàn tất, theo tuần, 90 ngày qua',
+    period: 'Khoảng thời gian',
+    period7: '7 ngày',
+    period30: '30 ngày',
+    period90: '90 ngày',
+    vsPrevious: '{{pct}}% so với kỳ trước',
+    noPrevious: 'Kỳ trước chưa có doanh thu',
+    noSales: 'Chưa có doanh thu trong kỳ này. Doanh thu sẽ hiện khi bạn đánh dấu đơn đã hoàn tất.',
+    loading: 'Đang tải doanh thu…',
+    weekOf: 'Tuần {{date}}',
+    chartLabel: 'Biểu đồ doanh thu: {{caption}}, tổng {{total}}',
+  },
+
   orderStatus: {
     pending: 'Đang chờ',
     fulfilled: 'Hoàn thành',
