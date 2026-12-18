@@ -13,3 +13,8 @@ export VITE_SUPABASE_STORAGE_BUCKET=e-commerce
 # --- Optional: Postgres connection string for schema dumps (pg_dump/psql) ---
 # Full DB access; NOT VITE_-prefixed so it never reaches the browser.
 # export SUPABASE_DB_URL=
+
+# --- Optional: AI admin assistant, Phase 1 local MCP server (ai/mcp-server) ---
+# A TEST shop owner's login. Never put a real owner's password in a shared file.
+# export AI_OWNER_EMAIL=
+# export AI_OWNER_PASSWORD=
