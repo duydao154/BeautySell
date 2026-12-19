@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=oyhcgukyttereyhspput&read_only=true"
+    },
+    "beautysell-admin": {
+      "type": "stdio",
+      "command": "direnv",
+      "args": ["exec", ".", "npx", "--prefix", "ai/mcp-server", "tsx", "ai/mcp-server/src/index.ts"]
+    }
+  }
+}
