@@ -1,12 +1,13 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import * as z from 'zod'
-import { ownerClient, runAdminChat, verifyAccessToken } from '@beautysell/ai-core'
+import { canManageShop, ownerClient, runAdminChat, verifyAccessToken } from '@beautysell/ai-core'
 
 // Local stand-in for the Phase 2 `admin-chat` Lambda: same request, same SSE
 // response, same auth. Once Lambda is unblocked, the handler body moves over.
 //
 // POST /chat  Authorization: Bearer <Supabase access token>
-// body: { locale: 'en' | 'vi', messages: [{ role, text }] }  (last one from the user)
+// body: { locale: 'en' | 'vi', shopId: uuid, messages: [{ role, text }] }  (last one from the user)
+// 403 when the caller neither owns shopId nor is a superuser.
 // response: text/event-stream with `data: {"type":"text"|"tool"|"done"|"error", ...}`
 
 const port = Number(process.env.ADMIN_CHAT_PORT ?? 8787)
@@ -15,6 +16,7 @@ const MAX_BODY_BYTES = 32 * 1024
 
 const Body = z.object({
   locale: z.enum(['en', 'vi']),
+  shopId: z.uuid(),
   messages: z
     .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(2000) }))
     .min(1)
@@ -67,6 +69,13 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
     return sendJson(res, 400, { error: 'invalid_request' })
   }
 
+  const db = ownerClient(token)
+  try {
+    if (!(await canManageShop(db, body.shopId))) return sendJson(res, 403, { error: 'forbidden' })
+  } catch {
+    return sendJson(res, 500, { error: 'internal' })
+  }
+
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
@@ -79,14 +88,15 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
 
   try {
     const usage = await runAdminChat({
-      db: ownerClient(token),
+      db,
+      shopId: body.shopId,
       locale: body.locale,
       messages: body.messages,
       onEvent: send,
       signal: abort.signal,
     })
     // One structured log line per request. No message text.
-    console.error(JSON.stringify({ msg: 'admin_chat', userId, ms: Date.now() - started, ...usage }))
+    console.error(JSON.stringify({ msg: 'admin_chat', userId, shopId: body.shopId, ms: Date.now() - started, ...usage }))
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     console.error(JSON.stringify({ msg: 'admin_chat_error', userId, ms: Date.now() - started, error: message }))

@@ -15,7 +15,7 @@ type Row = { id: string; name: string; quantity: number; reserved_quantity: numb
  * below `threshold`, lowest first, max 50.
  * PostgREST can't filter on a computed column, so filtering happens here.
  */
-export async function lowStock(db: SupabaseClient, threshold: number): Promise<LowStockProduct[]> {
+export async function lowStock(db: SupabaseClient, shopId: string, threshold: number): Promise<LowStockProduct[]> {
   if (!Number.isInteger(threshold) || threshold < 0) {
     throw new Error('threshold must be a whole number >= 0')
   }
@@ -23,6 +23,7 @@ export async function lowStock(db: SupabaseClient, threshold: number): Promise<L
   const { data, error } = await db
     .from('products')
     .select('id, name, quantity, reserved_quantity')
+    .eq('shop_id', shopId)
     .returns<Row[]>()
 
   if (error) throw new Error(`lowStock failed: ${error.message}`)

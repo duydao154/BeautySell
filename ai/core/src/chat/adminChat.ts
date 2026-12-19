@@ -7,7 +7,7 @@ import {
 } from '@aws-sdk/client-bedrock-runtime'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
-import { adminTools } from './adminTools.ts'
+import { adminTools, type ToolContext } from './adminTools.ts'
 
 export type ChatMessage = { role: 'user' | 'assistant'; text: string }
 export type Locale = 'en' | 'vi'
@@ -51,26 +51,28 @@ function systemPrompt(locale: Locale): string {
   ].join('\n')
 }
 
-async function runTool(db: SupabaseClient, name: string, rawInput: unknown): Promise<ToolResultContentBlock[]> {
+async function runTool(ctx: ToolContext, name: string, rawInput: unknown): Promise<ToolResultContentBlock[]> {
   const tool = adminTools.find((t) => t.name === name)
   if (!tool) throw new Error(`unknown tool ${name}`)
   const input = tool.input.parse(rawInput ?? {})
-  const result = await tool.run(db, input as never)
+  const result = await tool.run(ctx, input as never)
   return [{ json: { result } as never }]
 }
 
 /**
  * Runs one admin chat turn: streams Claude's answer through `onEvent` and runs
- * the admin tools Claude asks for (as the owner behind `db`), up to 5 rounds.
+ * the admin tools Claude asks for (as the user behind `db`, about `shopId`), up to 5 rounds.
+ * Call canManageShop() first: the tools filter by shopId, RLS is the second check.
  */
 export async function runAdminChat(options: {
   db: SupabaseClient
+  shopId: string
   locale: Locale
   messages: ChatMessage[]
   onEvent: (event: ChatEvent) => void
   signal?: AbortSignal
 }): Promise<ChatUsage> {
-  const { db, locale, onEvent, signal } = options
+  const { db, shopId, locale, onEvent, signal } = options
   const usage: ChatUsage = { inputTokens: 0, outputTokens: 0, toolCalls: [] }
 
   const conversation: Message[] = options.messages.map((m) => ({
@@ -142,7 +144,7 @@ export async function runAdminChat(options: {
       const { toolUseId, name = '', input } = block.toolUse
       usage.toolCalls.push(name)
       try {
-        results.push({ toolResult: { toolUseId, content: await runTool(db, name, input), status: 'success' } })
+        results.push({ toolResult: { toolUseId, content: await runTool({ db, shopId }, name, input), status: 'success' } })
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         results.push({ toolResult: { toolUseId, content: [{ text: message }], status: 'error' } })
@@ -152,4 +154,24 @@ export async function runAdminChat(options: {
   }
 
   throw new Error(`stopped after ${MAX_TOOL_ROUNDS} tool rounds`)
+}
+
+/** True when the user behind `db` owns `shopId` or is a superuser (public.is_shop_owner). */
+export async function canManageShop(db: SupabaseClient, shopId: string): Promise<boolean> {
+  const { data, error } = await db.rpc('is_shop_owner', { check_shop_id: shopId })
+  if (error) throw new Error(`canManageShop failed: ${error.message}`)
+  return data === true
+}
+
+/**
+ * The one shop owned by the user behind `db`, or null (a superuser owns none).
+ * Used by the local MCP server when AI_SHOP_ID is not set.
+ */
+export async function ownShopId(db: SupabaseClient): Promise<string | null> {
+  const { data: auth } = await db.auth.getUser()
+  const userId = auth.user?.id
+  if (!userId) return null
+  const { data, error } = await db.from('shops').select('id').eq('owner_id', userId).maybeSingle()
+  if (error) throw new Error(`ownShopId failed: ${error.message}`)
+  return data?.id ?? null
 }

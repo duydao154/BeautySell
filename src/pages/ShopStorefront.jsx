@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import BackButton from '@/components/ui/BackButton'
+import { useParams, useSearchParams } from 'react-router-dom'
 import CategoryFilterChips from '@/components/storefront/CategoryFilterChips'
 import ProductCard from '@/components/products/ProductCard'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
@@ -115,9 +114,6 @@ export default function ShopStorefront() {
       <div className="px-6 py-10">
         <h1 className="page-title">{t('shop.notFound')}</h1>
         <p className="page-subtitle">{t('shop.notFoundSubtitle')}</p>
-        <BackButton to="/" className="mt-4">
-          {t('shop.backToShops')}
-        </BackButton>
       </div>
     )
   }
@@ -127,10 +123,7 @@ export default function ShopStorefront() {
 
   return (
     <div className="px-6 py-10">
-      <Link to="/" className="link text-sm">
-        {t('shop.allShops')}
-      </Link>
-      <h1 className="page-title mt-4">{shop.name}</h1>
+      <h1 className="page-title">{shop.name}</h1>
 
       {emptyShop ? (
         <p className="mt-8 text-sm text-muted">{t('shop.noProducts')}</p>

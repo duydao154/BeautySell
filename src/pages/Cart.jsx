@@ -18,7 +18,17 @@ export function CartRedirect() {
     return <Navigate to={`/cart/${cartShopSlug}`} replace />
   }
 
-  return <Navigate to="/" replace />
+  // No shop to go back to: the shop directory is not public.
+  return <EmptyCartNoShop />
+}
+
+function EmptyCartNoShop() {
+  const { t } = useI18n()
+  return (
+    <div className="px-6 py-10">
+      <p className="text-sm text-muted">{t('cart.empty')}</p>
+    </div>
+  )
 }
 
 export default function Cart() {

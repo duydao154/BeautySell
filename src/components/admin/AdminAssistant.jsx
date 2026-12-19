@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AssistantIcon from '@/components/admin/AssistantIcon'
+import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { useAdminChatStore } from '@/store/adminChatStore'
 
@@ -24,9 +25,13 @@ function withOrderLinks(text) {
 export default function AdminAssistant() {
   const { t, locale, mapError } = useI18n()
   const { messages, streaming, activeTool, error, send, stop, reset } = useAdminChatStore()
+  const { shopId } = useShop()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const listRef = useRef(null)
+
+  // A superuser switched shop: the old conversation was about another shop.
+  useEffect(() => reset, [shopId, reset])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
@@ -35,7 +40,7 @@ export default function AdminAssistant() {
   function handleSubmit(event) {
     event.preventDefault()
     if (!draft.trim() || streaming) return
-    send(draft, locale)
+    send(draft, locale, shopId)
     setDraft('')
   }
 
@@ -91,7 +96,7 @@ export default function AdminAssistant() {
                 <li key={key}>
                   <button
                     type="button"
-                    onClick={() => send(t(`adminAssistant.examples.${key}`), locale)}
+                    onClick={() => send(t(`adminAssistant.examples.${key}`), locale, shopId)}
                     className="text-left underline"
                   >
                     {t(`adminAssistant.examples.${key}`)}

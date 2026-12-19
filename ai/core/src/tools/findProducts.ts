@@ -23,12 +23,13 @@ type Row = {
 /**
  * The owner's products whose name contains every word of `text`
  * (case- and accent-insensitive), max 20.
- * RLS limits rows to the owner's shop(s). Phase 3 replaces this with semantic search.
+ * Filtered to `shopId`; RLS still checks the caller may manage it. Phase 3 replaces this with semantic search.
  */
-export async function findProducts(db: SupabaseClient, text: string): Promise<FoundProduct[]> {
+export async function findProducts(db: SupabaseClient, shopId: string, text: string): Promise<FoundProduct[]> {
   let query = db
     .from('products')
     .select('id, name, price, quantity, reserved_quantity, status, category:categories(name)')
+    .eq('shop_id', shopId)
   for (const pattern of nameWordPatterns(text)) {
     query = query.ilike('name', pattern)
   }

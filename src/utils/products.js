@@ -4,9 +4,9 @@ import { supabase, unwrap } from '@/utils/supabaseClient'
 export const PRODUCT_PAGE_SIZE = 24
 export const ADMIN_PAGE_SIZE = 50
 
-// One page of the owner's products, filtered on the server.
+// One page of the shop's products, filtered on the server.
 // Search matches the name (accent-insensitive) or, for digit queries, the EAN.
-export async function fetchAdminProducts({ search = '', page = 0, pageSize = ADMIN_PAGE_SIZE } = {}) {
+export async function fetchAdminProducts({ shopId, search = '', page = 0, pageSize = ADMIN_PAGE_SIZE }) {
   const from = page * pageSize
   let query = supabase
     .from('products')
@@ -14,6 +14,7 @@ export async function fetchAdminProducts({ search = '', page = 0, pageSize = ADM
       'id, name, price, quantity, reserved_quantity, status, image_url, ean, category:categories(name)',
       { count: 'exact' },
     )
+    .eq('shop_id', shopId)
 
   query = applyProductSearch(query, search, { allowEan: true })
 
@@ -25,13 +26,14 @@ export async function fetchAdminProducts({ search = '', page = 0, pageSize = ADM
 }
 
 // Products with at least one purchase, each with its receipt lines (newest first).
-export async function fetchPurchaseOverview() {
+export async function fetchPurchaseOverview(shopId) {
   const data = unwrap(
     await supabase
       .from('products')
       .select(
         'id, name, price, image_url, ean, cost_price, rrp_price, purchases:product_purchases!inner(id, purchased_on, invoice_number, order_number, quantity, unit_cost, unit_rrp, discount_pct)',
       )
+      .eq('shop_id', shopId)
       .order('name')
       .order('purchased_on', { referencedTable: 'product_purchases', ascending: false })
       .order('invoice_number', { referencedTable: 'product_purchases', ascending: false }),
@@ -111,19 +113,23 @@ export async function fetchPublicProduct(slug, productId) {
   )
 }
 
-export async function fetchDashboardProducts() {
+export async function fetchDashboardProducts(shopId) {
   const data = unwrap(
     await supabase
       .from('products')
-      .select('id, name, price, quantity, reserved_quantity, status, cost_price, category:categories(name)'),
+      .select('id, name, price, quantity, reserved_quantity, status, cost_price, category:categories(name)')
+      .eq('shop_id', shopId),
   )
 
   return data ?? []
 }
 
-export async function fetchPurchaseSpend() {
+export async function fetchPurchaseSpend(shopId) {
   const data = unwrap(
-    await supabase.from('product_purchases').select('purchased_on, quantity, unit_cost, unit_rrp'),
+    await supabase
+      .from('product_purchases')
+      .select('purchased_on, quantity, unit_cost, unit_rrp, product:products!inner(shop_id)')
+      .eq('product.shop_id', shopId),
   )
 
   return data ?? []

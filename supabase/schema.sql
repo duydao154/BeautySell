@@ -44,13 +44,16 @@ CREATE TYPE public."USER_ROLE" AS ENUM (
 
 
 --
--- Name: ai_sales_summary(timestamp with time zone, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+-- Name: ai_sales_summary(uuid, timestamp with time zone, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.ai_sales_summary(p_from timestamp with time zone, p_to timestamp with time zone) RETURNS jsonb
-    LANGUAGE sql STABLE
-    SET search_path TO ''
-    AS $$
+CREATE FUNCTION public.ai_sales_summary(p_shop_id uuid, p_from timestamptz, p_to timestamptz)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path to ''
+as $$
   with items as (
     select
       o.id as order_id,
@@ -61,7 +64,8 @@ CREATE FUNCTION public.ai_sales_summary(p_from timestamp with time zone, p_to ti
     from public.orders o
     join public.order_items oi on oi.order_id = o.id
     left join public.products p on p.id = oi.product_id
-    where o.status = 'fulfilled'
+    where o.shop_id = p_shop_id
+      and o.status = 'fulfilled'
       and coalesce(o.fulfilled_at, o.created_at) >= p_from
       and coalesce(o.fulfilled_at, o.created_at) < p_to
   ),
@@ -356,7 +360,147 @@ CREATE FUNCTION public.is_shop_owner(check_shop_id uuid) RETURNS boolean
   select exists (
     select 1 from public.shops
     where id = check_shop_id and owner_id = (select auth.uid())
+  ) or public.is_superuser();
+$$;
+
+
+--
+-- Name: get_public_shop; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.get_public_shop(p_slug text)
+returns table (id uuid, name text, slug text, whatsapp_number text, facebook_page_username text)
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select s.id, s.name, s.slug, s.whatsapp_number, s.facebook_page_username
+  from public.shops s
+  where s.slug = p_slug;
+$$;
+
+
+--
+-- Name: is_superuser; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.is_superuser()
+returns boolean
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select exists (
+    select 1 from public.superusers where user_id = (select auth.uid())
   );
+$$;
+
+
+--
+-- Name: shops_owner_guard; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.shops_owner_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  if exists (select 1 from public.superusers where user_id = new.owner_id) then
+    raise exception 'owner_is_superuser: a superuser cannot own a shop';
+  end if;
+
+  if exists (select 1 from public.shops where owner_id = new.owner_id and id <> new.id) then
+    raise exception 'owner_has_shop: this user already owns a shop';
+  end if;
+
+  return new;
+end;
+$$;
+
+
+--
+-- Name: superuser_list_shops; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.superuser_list_shops()
+returns table (
+  id uuid,
+  name text,
+  slug text,
+  whatsapp_number text,
+  facebook_page_username text,
+  owner_id uuid,
+  owner_email text,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $$
+begin
+  if not public.is_superuser() then
+    raise exception 'not_superuser';
+  end if;
+
+  return query
+    select s.id, s.name, s.slug, s.whatsapp_number, s.facebook_page_username,
+           s.owner_id, u.email::text, s.created_at
+    from public.shops s
+    left join auth.users u on u.id = s.owner_id
+    order by s.name;
+end;
+$$;
+
+
+--
+-- Name: superuser_user_id_by_email; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.superuser_user_id_by_email(p_email text)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $$
+declare
+  v_id uuid;
+begin
+  if not public.is_superuser() then
+    raise exception 'not_superuser';
+  end if;
+
+  select id into v_id from auth.users where lower(email) = lower(trim(p_email));
+  if v_id is null then
+    raise exception 'user_not_found';
+  end if;
+
+  return v_id;
+end;
+$$;
+
+
+--
+-- Name: superusers_not_owner; Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.superusers_not_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  if exists (select 1 from public.shops where owner_id = new.user_id) then
+    raise exception 'owner_is_superuser: this user owns a shop and cannot be a superuser';
+  end if;
+  return new;
+end;
 $$;
 
 
@@ -563,6 +707,16 @@ CREATE TABLE public.shops (
 
 
 --
+-- Name: superusers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.superusers (
+    user_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: products_public; Type: VIEW; Schema: public; Owner: -
 --
 
@@ -675,6 +829,14 @@ ALTER TABLE ONLY public.shops
 
 
 --
+-- Name: superusers superusers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.superusers
+    ADD CONSTRAINT superusers_pkey PRIMARY KEY (user_id);
+
+
+--
 -- Name: order_items_order_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -735,6 +897,20 @@ CREATE TRIGGER notify_order_created AFTER INSERT ON public.orders FOR EACH ROW E
 --
 
 CREATE TRIGGER product_purchases_sync_latest AFTER INSERT OR DELETE OR UPDATE ON public.product_purchases FOR EACH ROW EXECUTE FUNCTION public.sync_product_latest_purchase();
+
+
+--
+-- Name: shops shops_owner_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER shops_owner_guard BEFORE INSERT OR UPDATE OF owner_id ON public.shops FOR EACH ROW EXECUTE FUNCTION public.shops_owner_guard();
+
+
+--
+-- Name: superusers superusers_not_owner; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER superusers_not_owner BEFORE INSERT OR UPDATE OF user_id ON public.superusers FOR EACH ROW EXECUTE FUNCTION public.superusers_not_owner();
 
 
 --
@@ -802,10 +978,11 @@ ALTER TABLE ONLY public.shops
 
 
 --
--- Name: shops Anyone can view shops; Type: POLICY; Schema: public; Owner: -
+-- Name: superusers superusers_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-CREATE POLICY "Anyone can view shops" ON public.shops FOR SELECT USING (true);
+ALTER TABLE ONLY public.superusers
+    ADD CONSTRAINT superusers_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -820,13 +997,6 @@ CREATE POLICY "Owners can delete own categories" ON public.categories FOR DELETE
 --
 
 CREATE POLICY "Owners can delete own products" ON public.products FOR DELETE USING (public.is_shop_owner(shop_id));
-
-
---
--- Name: shops Owners can delete their shop; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Owners can delete their shop" ON public.shops FOR DELETE USING ((owner_id = auth.uid()));
 
 
 --
@@ -869,13 +1039,6 @@ CREATE POLICY "Owners can update own categories" ON public.categories FOR UPDATE
 --
 
 CREATE POLICY "Owners can update own products" ON public.products FOR UPDATE USING (public.is_shop_owner(shop_id)) WITH CHECK (public.is_shop_owner(shop_id));
-
-
---
--- Name: shops Owners can update their shop; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Owners can update their shop" ON public.shops FOR UPDATE USING ((owner_id = auth.uid())) WITH CHECK ((owner_id = auth.uid()));
 
 
 --
@@ -940,10 +1103,31 @@ CREATE POLICY "Owners update own purchases" ON public.product_purchases FOR UPDA
 
 
 --
--- Name: shops Users can create their own shop; Type: POLICY; Schema: public; Owner: -
+-- Name: shops Managers read shops; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Users can create their own shop" ON public.shops FOR INSERT TO authenticated WITH CHECK ((owner_id = auth.uid()));
+CREATE POLICY "Managers read shops" ON public.shops FOR SELECT TO authenticated USING (public.is_shop_owner(id));
+
+
+--
+-- Name: shops Managers update shops; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Managers update shops" ON public.shops FOR UPDATE TO authenticated USING (public.is_shop_owner(id)) WITH CHECK (((owner_id = ( SELECT auth.uid() AS uid)) OR public.is_superuser()));
+
+
+--
+-- Name: shops Superusers create shops; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Superusers create shops" ON public.shops FOR INSERT TO authenticated WITH CHECK (public.is_superuser());
+
+
+--
+-- Name: shops Superusers delete shops; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Superusers delete shops" ON public.shops FOR DELETE TO authenticated USING (public.is_superuser());
 
 
 --
@@ -981,6 +1165,12 @@ ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.shops ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: superusers; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.superusers ENABLE ROW LEVEL SECURITY;
 
 --
 -- PostgreSQL database dump complete

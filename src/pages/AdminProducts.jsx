@@ -3,16 +3,21 @@ import { Link } from 'react-router-dom'
 import ProductsTable from '@/components/products/ProductsTable'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePagedProducts } from '@/hooks/usePagedProducts'
+import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { deleteProduct, fetchAdminProducts } from '@/utils/products'
 
 export default function AdminProducts() {
   const { t, mapError } = useI18n()
+  const { shopId } = useShop()
   const [deletingId, setDeletingId] = useState(null)
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
 
-  const fetchPage = useCallback((page) => fetchAdminProducts({ search, page }), [search])
+  const fetchPage = useCallback(
+    (page) => fetchAdminProducts({ shopId, search, page }),
+    [shopId, search],
+  )
 
   const {
     items: products,

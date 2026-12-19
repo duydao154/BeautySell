@@ -23,7 +23,7 @@ type Row = {
  * Orders already past expires_at are left out (expire_stale_orders will mark them).
  * contact_value is never returned.
  */
-export async function pendingOrders(db: SupabaseClient, hoursLeft: number): Promise<PendingOrder[]> {
+export async function pendingOrders(db: SupabaseClient, shopId: string, hoursLeft: number): Promise<PendingOrder[]> {
   if (!Number.isFinite(hoursLeft) || hoursLeft <= 0) {
     throw new Error('hoursLeft must be a number > 0')
   }
@@ -36,6 +36,7 @@ export async function pendingOrders(db: SupabaseClient, hoursLeft: number): Prom
     .select(
       'order_reference, customer_name, channel, created_at, expires_at, order_items(quantity, price_at_purchase, product:products(name))',
     )
+    .eq('shop_id', shopId)
     .eq('status', 'pending')
     .gte('expires_at', now.toISOString())
     .lte('expires_at', cutoff.toISOString())

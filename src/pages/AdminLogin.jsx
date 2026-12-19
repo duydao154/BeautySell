@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import LanguageSelect from '@/components/ui/LanguageSelect'
 import { createAdminLoginSchema } from '@/schemas/adminLoginSchema'
 import { useI18n } from '@/i18n/useI18n'
-import { signInWithPassword } from '@/utils/auth'
+import { fetchIsSuperuser, signInWithPassword } from '@/utils/auth'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -31,7 +31,8 @@ export default function AdminLogin() {
 
     try {
       await signInWithPassword(email, password)
-      navigate('/admin')
+      const isSuperuser = await fetchIsSuperuser().catch(() => false)
+      navigate(isSuperuser ? '/admin/shops' : '/admin')
     } catch (signInError) {
       setAuthError(mapError(signInError))
     }

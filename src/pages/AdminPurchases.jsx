@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import PurchasesTable from '@/components/purchases/PurchasesTable'
+import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { fetchPurchaseOverview } from '@/utils/products'
 import { summarizePurchases } from '@/utils/purchases'
 
 export default function AdminPurchases() {
   const { t, mapError } = useI18n()
+  const { shopId } = useShop()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -19,7 +21,7 @@ export default function AdminPurchases() {
       setError('')
 
       try {
-        const data = await fetchPurchaseOverview()
+        const data = await fetchPurchaseOverview(shopId)
         if (!cancelled) setProducts(data)
       } catch (queryError) {
         if (!cancelled) {
@@ -35,7 +37,7 @@ export default function AdminPurchases() {
     return () => {
       cancelled = true
     }
-  }, [mapError])
+  }, [shopId, mapError])
 
   const totals = useMemo(() => {
     let lines = 0
