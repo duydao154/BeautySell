@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BackButton from '@/components/ui/BackButton'
 import BulkImportPreview from '@/components/bulk-import/BulkImportPreview'
 import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
@@ -97,9 +98,9 @@ export default function AdminBulkImport() {
 
   return (
     <div>
-      <Link to="/admin/products" className="link text-sm">
+      <BackButton to="/admin/products">
         {t('admin.backToProducts')}
-      </Link>
+      </BackButton>
 
       <h1 className="page-title mt-2">{t('admin.bulkImportTitle')}</h1>
       <p className="page-subtitle">{t('admin.bulkImportSubtitle')}</p>

@@ -224,6 +224,9 @@ Plain, compact and clearly labelled. 8px radius, 10px × 16px padding, 0.875rem 
 ### Quick-add button
 The storefront's signature shortcut: a 40px Drugstore Rust circle with a "+" sitting on the bottom-right corner of each product photo. It is a sibling of the card link, never inside it. Hover darkens it to Deep Rust and scales it to 1.05. Hidden on sold-out products.
 
+### Back button
+`src/components/ui/BackButton.jsx` (`.back-button`): every "Back to …" link above a page title. It shows a stroked SVG chevron and the label in muted text. It is a 44px-tall pill with a -0.5rem left margin, so the chevron lines up with the title below. Hover turns the text dark, tints the pill with the page background and moves the chevron 2px left. It stays neutral, because rust is for the page's main action. Labels carry no arrow character.
+
 ### Cards
 White, 14px radius, Hairline border and card shadow. Product cards have a square image then 12–16px of text padding. Linked cards get a Drugstore Rust border and a deeper shadow on hover. Sold-out cards drop to 70% opacity with a solid red "Sold Out" pill at the top left.
 

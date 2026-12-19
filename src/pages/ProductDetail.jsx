@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import BackButton from '@/components/ui/BackButton'
 import { useAddToCart } from '@/hooks/useAddToCart'
 import { useFormatPrice } from '@/hooks/useFormatPrice'
 import { useI18n } from '@/i18n/useI18n'
@@ -70,9 +71,9 @@ export default function ProductDetail() {
     return (
       <div className="px-6 py-10">
         <h1 className="page-title">{t('product.notFound')}</h1>
-        <Link to={`/shop/${slug}`} className="link mt-4 inline-block text-sm">
+        <BackButton to={`/shop/${slug}`} className="mt-4">
           {t('product.backToShop')}
-        </Link>
+        </BackButton>
       </div>
     )
   }
@@ -98,9 +99,9 @@ export default function ProductDetail() {
 
   return (
     <div className="px-6 py-10">
-      <Link to={`/shop/${slug}`} className="link text-sm">
+      <BackButton to={`/shop/${slug}`}>
         {t('product.backToShop')}
-      </Link>
+      </BackButton>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="card relative aspect-square w-full shrink-0 overflow-hidden p-0">
