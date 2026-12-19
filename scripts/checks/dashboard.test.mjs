@@ -1,7 +1,7 @@
 // Run: node scripts/checks/dashboard.test.mjs src/utils/dashboard.js
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
-const { summarizeStock, summarizeOrders, monthlySpend } = await import(pathToFileURL(process.argv[2]).href)
+const { summarizeStock, summarizeOrders } = await import(pathToFileURL(process.argv[2]).href)
 
 // Stock: value at sale price, cost, by category, low stock = exactly 1 free unit
 const products = [
@@ -37,18 +37,4 @@ assert.equal(sum.total, 5)
 assert.equal(sum.revenue, 2 * 10 + 80 + 10 + 7)
 assert.deepEqual(sum.topProducts.map((p) => [p.name, p.units]), [['A', 3], ['C', 1], [null, 1]])
 
-// Monthly spend: from the first purchase month to this month, max 12, gaps filled with 0
-const purchases = [
-  { purchased_on: '2026-04-15', quantity: 2, unit_cost: '10.00', unit_rrp: '30.00' },
-  { purchased_on: '2026-04-20', quantity: 1, unit_cost: 5, unit_rrp: null },
-  { purchased_on: '2026-07-01', quantity: 1, unit_cost: 8, unit_rrp: 20 },
-]
-const months = monthlySpend(purchases, now)
-assert.equal(months.length, 9, 'Apr..Dec')
-assert.deepEqual([months[0].paid, months[0].rrp], [25, 60])
-assert.equal(months[1].paid, 0)
-assert.deepEqual([months[3].paid, months[3].rrp], [8, 20])
-assert.equal(months[8].start.getMonth(), 11)
-assert.equal(monthlySpend([], now).length, 0)
-assert.equal(monthlySpend([{ purchased_on: '2024-01-01', quantity: 1, unit_cost: 1, unit_rrp: 1 }], now).length, 12)
 console.log('PASS dashboard summaries')

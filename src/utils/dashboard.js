@@ -81,29 +81,3 @@ export function summarizeOrders(orders, now, days = 30) {
 
   return { statusCounts, total, revenue, topProducts }
 }
-
-export function monthlySpend(purchases, now, maxMonths = 12) {
-  if (purchases.length === 0) return []
-
-  const first = purchases.reduce((min, p) => (p.purchased_on < min ? p.purchased_on : min), purchases[0].purchased_on)
-  const [firstYear, firstMonth] = first.split('-').map(Number)
-  let start = new Date(firstYear, firstMonth - 1, 1)
-  const earliest = new Date(now.getFullYear(), now.getMonth() - (maxMonths - 1), 1)
-  if (start < earliest) start = earliest
-
-  const months = []
-  for (let d = new Date(start); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-    months.push({ start: d, key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, paid: 0, rrp: 0 })
-  }
-  const byKey = new Map(months.map((m) => [m.key, m]))
-
-  for (const purchase of purchases) {
-    const month = byKey.get(purchase.purchased_on.slice(0, 7))
-    if (!month) continue
-    const quantity = Number(purchase.quantity)
-    month.paid += quantity * Number(purchase.unit_cost)
-    month.rrp += quantity * (purchase.unit_rrp == null ? 0 : Number(purchase.unit_rrp))
-  }
-
-  return months
-}

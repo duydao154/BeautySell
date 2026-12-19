@@ -124,11 +124,12 @@ export async function fetchDashboardProducts(shopId) {
   return data ?? []
 }
 
-export async function fetchPurchaseSpend(shopId) {
+// Every purchase row of one shop with its product name, for the purchase-month report.
+export async function fetchPurchaseBatches(shopId) {
   const data = unwrap(
     await supabase
       .from('product_purchases')
-      .select('purchased_on, quantity, unit_cost, unit_rrp, product:products!inner(shop_id)')
+      .select('product_id, purchased_on, quantity, unit_cost, created_at, product:products!inner(name, shop_id)')
       .eq('product.shop_id', shopId),
   )
 

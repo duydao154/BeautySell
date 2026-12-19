@@ -22,7 +22,6 @@ export default function LowStockCard({ stock }) {
             <li key={product.id}>
               <Link to={`/admin/products/${product.id}/edit`} className="dash-low__name">{product.name}</Link>
               <span className="dash-num text-muted">{formatPrice(product.price)}</span>
-              <span className="badge dash-low__badge">{t('dashboard.oneLeft')}</span>
             </li>
           ))}
         </ul>

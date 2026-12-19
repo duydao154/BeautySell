@@ -49,7 +49,7 @@ function AdminLayoutShell() {
       <header className="page-header px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="brand-label">{isSuperuser ? t('superuser.label') : t('app.admin')}</p>
+            <p className="brand-label brand-label--plain">{isSuperuser ? t('superuser.label') : t('app.admin')}</p>
             {isSuperuser ? (
               <SuperuserShopPicker />
             ) : shop ? (
