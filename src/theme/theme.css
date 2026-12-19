@@ -466,12 +466,6 @@
 }
 
 /* Larger variant for the product page, where the stepper sits next to a large button. */
-.qty-control--lg .qty-control__btn {
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: 1.125rem;
-}
-
 .qty-control__value {
   min-width: 2rem;
   font-size: 0.875rem;
@@ -505,6 +499,7 @@
 .brand-label {
   font-size: 0.75rem;
   font-weight: 500;
+  line-height: 1.25;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-primary);
@@ -512,9 +507,14 @@
 
 .currency-select {
   width: auto;
-  min-width: 7.5rem;
-  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  padding: 0.5rem 1.75rem 0.5rem 0.625rem;
   font-size: 0.8125rem;
+}
+
+@media (min-width: 640px) {
+  .currency-select {
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+  }
 }
 
 .filter-chips {
@@ -871,6 +871,77 @@
 
 .language-select {
   width: auto;
+}
+
+@media (max-width: 639px) {
+  .language-select {
+    padding: 0.5rem 1.75rem 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Product page: title steps down on phones so price and Add to cart stay near the fold */
+.product-title {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .product-title {
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+}
+
+.product-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+/* Product page Add to cart: fixed to the bottom on phones, after the description from 768px */
+.buy-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .buy-bar {
+    position: static;
+    order: 1;
+    margin-top: 1.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+}
+
+/* Keep the toast above the bar on phones */
+@media (max-width: 767px) {
+  body:has(.buy-bar) .toast-region {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+}
+
+.external-link__icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
 /*

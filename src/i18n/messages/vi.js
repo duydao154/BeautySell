@@ -133,7 +133,7 @@ export default {
     backToShop: 'Quay lại cửa hàng',
     soldOut: 'Hết hàng',
     soldOutMessage: 'Sản phẩm này hiện đã hết hàng.',
-    viewOriginalListing: 'Xem bài đăng gốc ↗',
+    viewOriginalListing: 'Xem bài đăng gốc',
     addToCart: 'Thêm vào giỏ',
     available: 'Còn hàng',
     soldOutStatus: 'Hết hàng',
@@ -302,11 +302,6 @@ export default {
       quantityWhole: 'số lượng phải là số nguyên',
       invalidUrl: '{{field}} không phải URL hợp lệ',
     },
-  },
-
-  currency: {
-    eur: 'EUR (€)',
-    vnd: 'VND (₫)',
   },
 
   language: {

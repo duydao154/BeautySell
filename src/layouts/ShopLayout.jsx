@@ -10,11 +10,11 @@ export default function ShopLayout() {
 
   return (
     <div className="flex min-h-[60vh] flex-col">
-      <header className="page-header flex items-center gap-4 px-6 py-4">
-        <Link to="/" className="brand-label">
+      <header className="page-header flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+        <Link to="/" className="brand-label min-w-0">
           {t('app.title')}
         </Link>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <LanguageSelect />
           <CurrencySelect />
           <CartLink />

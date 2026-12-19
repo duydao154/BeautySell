@@ -133,7 +133,7 @@ export default {
     backToShop: 'Back to shop',
     soldOut: 'Sold Out',
     soldOutMessage: 'This item is currently sold out.',
-    viewOriginalListing: 'View original listing ↗',
+    viewOriginalListing: 'View original listing',
     addToCart: 'Add to Cart',
     available: 'Available',
     soldOutStatus: 'Sold out',
@@ -302,11 +302,6 @@ export default {
       quantityWhole: 'quantity must be a whole number',
       invalidUrl: '{{field}} is not a valid URL',
     },
-  },
-
-  currency: {
-    eur: 'EUR (€)',
-    vnd: 'VND (₫)',
   },
 
   language: {
