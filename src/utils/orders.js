@@ -24,3 +24,15 @@ export async function fetchFulfilledOrders(from) {
 
   return data ?? []
 }
+
+// Orders created on or after `from`, with items, for dashboard summaries.
+export async function fetchRecentOrders(from) {
+  const data = unwrap(
+    await supabase
+      .from('orders')
+      .select('status, created_at, fulfilled_at, order_items(quantity, price_at_purchase, product_id, products(name))')
+      .gte('created_at', from.toISOString()),
+  )
+
+  return data ?? []
+}
