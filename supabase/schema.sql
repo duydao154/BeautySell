@@ -207,10 +207,10 @@ begin
     from public.products
     where id = v_product_id
       and shop_id = p_shop_id
-      and status != 'sold_out'
+      and status = 'available'
     for update;
 
-    -- Product not found or already sold out
+    -- Product not found, sold out or hidden
     if v_available_qty is null then
       raise exception 'product_unavailable:%', v_product_id;
     end if;
@@ -322,9 +322,11 @@ begin
     update public.products
     set
       quantity          = quantity - v_item.quantity,
-      reserved_quantity = reserved_quantity - v_item.quantity,
-      -- Flip sold_out if real stock hits zero
+      reserved_quantity = greatest(reserved_quantity - v_item.quantity, 0),
       status = case
+        -- Hidden stays hidden: only the owner unhides a product
+        when status = 'hidden' then 'hidden'
+        -- Flip sold_out if real stock hits zero
         when (quantity - v_item.quantity) <= 0 then 'sold_out'
         -- Restore available if stock remains and it was only sold_out due to reservations
         when (quantity - v_item.quantity) > 0 then 'available'
@@ -538,7 +540,7 @@ CREATE TABLE public.products (
     CONSTRAINT products_cost_price_not_negative CHECK ((cost_price >= (0)::numeric)),
     CONSTRAINT products_ean_format CHECK ((ean ~ '^[0-9]{8,14}$'::text)),
     CONSTRAINT products_rrp_price_not_negative CHECK ((rrp_price >= (0)::numeric)),
-    CONSTRAINT products_status_check CHECK ((status = ANY (ARRAY['available'::text, 'sold_out'::text]))),
+    CONSTRAINT products_status_check CHECK ((status = ANY (ARRAY['available'::text, 'sold_out'::text, 'hidden'::text]))),
     CONSTRAINT reserved_not_exceed_quantity CHECK ((reserved_quantity <= quantity)),
     CONSTRAINT reserved_not_negative CHECK ((reserved_quantity >= 0))
 );
@@ -580,7 +582,8 @@ CREATE VIEW public.products_public AS
     s.slug AS shop_slug
    FROM ((public.products p
      JOIN public.shops s ON ((s.id = p.shop_id)))
-     LEFT JOIN public.categories c ON ((c.id = p.category_id)));
+     LEFT JOIN public.categories c ON ((c.id = p.category_id)))
+  WHERE (p.status <> 'hidden'::text);
 
 
 --

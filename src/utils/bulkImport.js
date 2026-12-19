@@ -44,7 +44,7 @@ function validateRow(row, rowNumber) {
   }
 
   const statusRaw = trimValue(row.status).toLowerCase()
-  const status = statusRaw === 'sold_out' ? 'sold_out' : 'available'
+  const status = statusRaw === 'sold_out' || statusRaw === 'hidden' ? statusRaw : 'available'
 
   const externalLinkResult = parseOptionalUrl(row.external_link)
   if (externalLinkResult.error) errors.push('external_link_invalid_url')

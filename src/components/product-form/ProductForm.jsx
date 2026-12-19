@@ -169,7 +169,7 @@ export default function ProductForm({ product, onSaved }) {
           onNewCategoryKeyDown={handleNewCategoryKeyDown}
         />
 
-        <ProductMetaFields register={register} errors={errors} />
+        <ProductMetaFields register={register} errors={errors} watch={watch} />
         <ProductImageField
           product={product}
           imageFile={imageFile}

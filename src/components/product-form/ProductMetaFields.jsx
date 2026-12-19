@@ -2,8 +2,9 @@ import FormField from '@/components/ui/FormField'
 import { fieldClass } from '@/components/ui/fieldClass'
 import { useI18n } from '@/i18n/useI18n'
 
-export default function ProductMetaFields({ register, errors }) {
+export default function ProductMetaFields({ register, errors, watch }) {
   const { t } = useI18n()
+  const isHidden = watch?.('status') === 'hidden'
 
   return (
     <>
@@ -25,7 +26,9 @@ export default function ProductMetaFields({ register, errors }) {
         <select id="status" className={fieldClass(errors.status, 'select')} {...register('status')}>
           <option value="available">{t('product.available')}</option>
           <option value="sold_out">{t('product.soldOutStatus')}</option>
+          <option value="hidden">{t('product.hiddenStatus')}</option>
         </select>
+        {isHidden && <p className="field-hint">{t('product.hiddenHint')}</p>}
       </FormField>
     </>
   )

@@ -137,6 +137,8 @@ export default {
     addToCart: 'Add to Cart',
     available: 'Available',
     soldOutStatus: 'Sold out',
+    hiddenStatus: 'Hidden',
+    hiddenHint: 'Buyers will not see this product in the shop and cannot order it.',
     externalLink: 'External link',
     externalLinkPlaceholder: 'https://',
     unknownProduct: 'Unknown product',
