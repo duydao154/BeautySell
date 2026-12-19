@@ -17,7 +17,7 @@ export default function CurrencySelect() {
     >
       {CURRENCY_CODES.map((code) => (
         <option key={code} value={code}>
-          {t(`currency.${code.toLowerCase()}`)}
+          {code}
         </option>
       ))}
     </select>

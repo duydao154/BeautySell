@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import BackButton from '@/components/ui/BackButton'
 import ProductForm from '@/components/product-form/ProductForm'
 import { useI18n } from '@/i18n/useI18n'
 import { fetchProductById } from '@/utils/products'
@@ -42,9 +43,9 @@ export default function AdminProductEdit() {
   if (error || !product) {
     return (
       <div>
-        <Link to="/admin/products" className="link text-sm">
+        <BackButton to="/admin/products">
           {t('admin.backToProducts')}
-        </Link>
+        </BackButton>
         <p className="field-error mt-4">{error || t('product.notFoundAdmin')}</p>
       </div>
     )
@@ -52,9 +53,9 @@ export default function AdminProductEdit() {
 
   return (
     <div>
-      <Link to="/admin/products" className="link text-sm">
+      <BackButton to="/admin/products">
         {t('admin.backToProducts')}
-      </Link>
+      </BackButton>
       <h1 className="page-title mt-2">{t('admin.editProduct')}</h1>
       <div className="mt-6">
         <ProductForm product={product} onSaved={() => navigate('/admin/products')} />

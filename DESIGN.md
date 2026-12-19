@@ -224,6 +224,9 @@ Plain, compact and clearly labelled. 8px radius, 10px × 16px padding, 0.875rem 
 ### Quick-add button
 The storefront's signature shortcut: a 40px Drugstore Rust circle with a "+" sitting on the bottom-right corner of each product photo. It is a sibling of the card link, never inside it. Hover darkens it to Deep Rust and scales it to 1.05. Hidden on sold-out products.
 
+### Back button
+`src/components/ui/BackButton.jsx` (`.back-button`): every "Back to …" link above a page title. It shows a stroked SVG chevron and the label in muted text. It is a 44px-tall pill with a -0.5rem left margin, so the chevron lines up with the title below. Hover turns the text dark, tints the pill with the page background and moves the chevron 2px left. It stays neutral, because rust is for the page's main action. Labels carry no arrow character.
+
 ### Cards
 White, 14px radius, Hairline border and card shadow. Product cards have a square image then 12–16px of text padding. Linked cards get a Drugstore Rust border and a deeper shadow on hover. Sold-out cards drop to 70% opacity with a solid red "Sold Out" pill at the top left.
 
@@ -237,7 +240,10 @@ Pills (6px × 14px, 0.875rem weight 500) on one horizontally scrolling row. Inac
 Pills (4px × 10px, 0.75rem weight 500) tinted by status: pending (amber), fulfilled (green), cancelled (red), expired (grey), and channel badges in WhatsApp Green or Messenger Blue tints.
 
 ### Quantity steppers
-One component, `.qty-control`: a bordered 8px-radius group with − / value / + . The default has 32px buttons (cart rows). `.qty-control--lg` has 40px buttons, next to a large button (product page). Disabled buttons drop to 40% opacity; minus is disabled at 1 on the product page.
+One component, `.qty-control`: a bordered 8px-radius group with − / value / + and 32px buttons. It is used only in cart rows; the product page has no amount picker and adds one item per tap. Disabled buttons drop to 40% opacity.
+
+### Product page buy bar
+`.buy-bar` holds the full-width Add to cart button. Below 768px it is fixed to the bottom of the screen on a white bar with a top border, and the toast moves up above it. From 768px it is not fixed and sits at the end of the info column, after the description. Sold-out products show a message instead of the bar.
 
 ### Tables (admin)
 In a 14px-radius white container with the card shadow, scrolling sideways when needed. Headers use the Label style on Shelf Paper. Cells are 12px × 16px, 0.875rem, separated by Hairline rules.

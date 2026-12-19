@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import BackButton from '@/components/ui/BackButton'
 import CheckoutContactForm from '@/components/cart/CheckoutContactForm'
 import { useFormatPrice } from '@/hooks/useFormatPrice'
 import { useI18n } from '@/i18n/useI18n'
@@ -60,9 +61,9 @@ export default function Cart() {
         ) : (
           <div className="alert-info mt-8">{t('cart.empty')}</div>
         )}
-        <Link to={`/shop/${slug}`} className="link mt-6 inline-block text-sm">
+        <BackButton to={`/shop/${slug}`} className="mt-6">
           {t('cart.backToShop')}
-        </Link>
+        </BackButton>
       </div>
     )
   }
