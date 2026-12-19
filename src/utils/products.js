@@ -111,6 +111,24 @@ export async function fetchPublicProduct(slug, productId) {
   )
 }
 
+export async function fetchDashboardProducts() {
+  const data = unwrap(
+    await supabase
+      .from('products')
+      .select('id, name, price, quantity, reserved_quantity, status, cost_price, category:categories(name)'),
+  )
+
+  return data ?? []
+}
+
+export async function fetchPurchaseSpend() {
+  const data = unwrap(
+    await supabase.from('product_purchases').select('purchased_on, quantity, unit_cost, unit_rrp'),
+  )
+
+  return data ?? []
+}
+
 function unwrapWithCount({ data, count, error }) {
   if (error) throw error
   return { data, count }
