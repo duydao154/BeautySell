@@ -137,6 +137,8 @@ export default {
     addToCart: 'Thêm vào giỏ',
     available: 'Còn hàng',
     soldOutStatus: 'Hết hàng',
+    hiddenStatus: 'Đã ẩn',
+    hiddenHint: 'Khách sẽ không thấy sản phẩm này trong cửa hàng và không thể đặt mua.',
     externalLink: 'Liên kết ngoài',
     externalLinkPlaceholder: 'https://',
     unknownProduct: 'Sản phẩm không xác định',
