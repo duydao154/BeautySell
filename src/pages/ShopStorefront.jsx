@@ -1,54 +1,54 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import CategoryFilterChips from '@/components/storefront/CategoryFilterChips'
 import ProductCard from '@/components/products/ProductCard'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { usePagedProducts } from '@/hooks/usePagedProducts'
 import { useI18n } from '@/i18n/useI18n'
-import { fetchPublicProductsByShopSlug } from '@/utils/products'
+import { fetchPublicCategoryNames, fetchPublicProductsByShopSlug } from '@/utils/products'
 import { fetchShopBySlug } from '@/utils/shops'
-import { deriveProductCategories, filterProductsByCategory } from '@/utils/storefrontCategories'
 
 export default function ShopStorefront() {
   const { slug } = useParams()
   const { t, mapError } = useI18n()
   const [searchParams, setSearchParams] = useSearchParams()
   const [shop, setShop] = useState(null)
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [categories, setCategories] = useState([])
+  const [shopLoading, setShopLoading] = useState(true)
+  const [shopError, setShopError] = useState('')
+  const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '')
+  const search = useDebouncedValue(searchInput.trim(), 300)
 
   useEffect(() => {
     let cancelled = false
 
-    async function loadStorefront() {
-      setLoading(true)
-      setError('')
+    async function loadShop() {
+      setShopLoading(true)
+      setShopError('')
       setShop(null)
-      setProducts([])
+      setCategories([])
 
       try {
         const shopData = await fetchShopBySlug(slug)
         if (cancelled) return
-
-        if (!shopData) {
-          setLoading(false)
-          return
-        }
-
         setShop(shopData)
 
-        const productData = await fetchPublicProductsByShopSlug(slug)
-        if (!cancelled) setProducts(productData)
+        if (shopData) {
+          const names = await fetchPublicCategoryNames(slug)
+          if (!cancelled) setCategories(names)
+        }
       } catch (queryError) {
-        if (!cancelled) setError(mapError(queryError))
+        if (!cancelled) setShopError(mapError(queryError))
       }
 
-      if (!cancelled) setLoading(false)
+      if (!cancelled) setShopLoading(false)
     }
 
-    loadStorefront()
+    loadShop()
+    return () => {
+      cancelled = true
+    }
   }, [slug, mapError])
-
-  const categories = useMemo(() => deriveProductCategories(products), [products])
 
   const categoryParam = searchParams.get('category')
 
@@ -58,28 +58,40 @@ export default function ShopStorefront() {
     return categoryParam
   }, [categoryParam, categories])
 
+  // Keep URL params (?q=&category=) in sync with the debounced search and the valid category.
   useEffect(() => {
-    if (!categoryParam) return
-    if (categories.length > 0 && !categories.includes(categoryParam)) {
-      setSearchParams({}, { replace: true })
+    const next = {}
+    if (search) next.q = search
+    if (selectedCategory !== 'all') next.category = selectedCategory
+    const current = Object.fromEntries(searchParams.entries())
+    if (current.q !== next.q || current.category !== next.category) {
+      setSearchParams(next, { replace: true })
     }
-  }, [categoryParam, categories, setSearchParams])
+  }, [search, selectedCategory, searchParams, setSearchParams])
 
-  const visibleProducts = useMemo(
-    () => filterProductsByCategory(products, selectedCategory),
-    [products, selectedCategory],
+  const fetchPage = useCallback(
+    (page) => fetchPublicProductsByShopSlug(slug, { search, category: selectedCategory, page }),
+    [slug, search, selectedCategory],
   )
 
-  function handleCategorySelect(category) {
-    if (category === 'all') {
-      setSearchParams({}, { replace: true })
-      return
-    }
+  const {
+    items: products,
+    total,
+    loading: productsLoading,
+    loadingMore,
+    error: productsError,
+    hasMore,
+    loadMore,
+  } = usePagedProducts(fetchPage, { enabled: Boolean(shop), onError: mapError })
 
-    setSearchParams({ category }, { replace: true })
+  function handleCategorySelect(category) {
+    const next = {}
+    if (search) next.q = search
+    if (category !== 'all') next.category = category
+    setSearchParams(next, { replace: true })
   }
 
-  if (loading) {
+  if (shopLoading) {
     return (
       <div className="px-6 py-10">
         <p className="text-sm text-muted">{t('shop.loading')}</p>
@@ -87,11 +99,11 @@ export default function ShopStorefront() {
     )
   }
 
-  if (error) {
+  if (shopError) {
     return (
       <div className="px-6 py-10">
         <div role="alert" className="alert-error">
-          {error}
+          {shopError}
         </div>
       </div>
     )
@@ -109,6 +121,9 @@ export default function ShopStorefront() {
     )
   }
 
+  const filtering = Boolean(search) || selectedCategory !== 'all'
+  const emptyShop = !productsLoading && !productsError && total === 0 && !filtering && !searchInput
+
   return (
     <div className="px-6 py-10">
       <Link to="/" className="link text-sm">
@@ -116,11 +131,23 @@ export default function ShopStorefront() {
       </Link>
       <h1 className="page-title mt-4">{shop.name}</h1>
 
-      {products.length === 0 ? (
+      {emptyShop ? (
         <p className="mt-8 text-sm text-muted">{t('shop.noProducts')}</p>
       ) : (
         <>
           <div className="mt-6">
+            <input
+              id="shop-search"
+              type="search"
+              className="input product-search"
+              placeholder={t('shop.search')}
+              aria-label={t('shop.search')}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+          </div>
+
+          <div className="mt-4">
             <CategoryFilterChips
               categories={categories}
               selectedCategory={selectedCategory}
@@ -128,14 +155,43 @@ export default function ShopStorefront() {
             />
           </div>
 
-          {visibleProducts.length === 0 ? (
-            <p className="mt-8 text-sm text-muted">{t('shop.noProductsInCategory')}</p>
-          ) : (
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} shopSlug={slug} />
-              ))}
+          {productsError ? (
+            <div role="alert" className="alert-error mt-6">
+              {productsError}
             </div>
+          ) : productsLoading && products.length === 0 ? (
+            <p className="mt-8 text-sm text-muted">{t('shop.searching')}</p>
+          ) : products.length === 0 ? (
+            <p className="mt-8 text-sm text-muted">
+              {search ? t('shop.noSearchResults') : t('shop.noProductsInCategory')}
+            </p>
+          ) : (
+            <>
+              <p className="mt-6 text-xs text-muted" aria-live="polite">
+                {t('shop.resultCount', { shown: products.length, total })}
+              </p>
+              <div
+                className="mt-3 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
+                aria-busy={productsLoading}
+                style={{ opacity: productsLoading ? 0.6 : 1 }}
+              >
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} shopId={shop.id} shopSlug={slug} />
+                ))}
+              </div>
+              {hasMore && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={loadMore}
+                    disabled={loadingMore}
+                  >
+                    {loadingMore ? t('shop.loadingMore') : t('shop.loadMore')}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}

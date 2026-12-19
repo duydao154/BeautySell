@@ -1,10 +1,9 @@
 :root {
   /* Brand */
-  --color-primary: #ff6b4a;
-  --color-primary-dark: #e8512f;
+  --color-primary: #d03f24;
+  --color-primary-dark: #a8321b;
   --color-secondary: #14b8a6;
   --color-secondary-dark: #0f8f86;
-  --color-accent: #ffc93c;
 
   /* Surfaces */
   --color-bg: #fffbf7;
@@ -20,6 +19,7 @@
   --color-success: #16a34a;
   --color-sold-out: #e53e3e;
   --color-warning: #f59e0b;
+  --color-warning-text: #b45309;
 
   /* Platform-specific */
   --color-whatsapp: #25d366;
@@ -101,6 +101,11 @@
   width: 100%;
 }
 
+.btn-lg {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+}
+
 /* Cards & surfaces */
 .card {
   background: var(--color-surface);
@@ -145,10 +150,6 @@
   color: var(--color-success);
 }
 
-.badge-accent {
-  background: var(--color-accent);
-  color: var(--color-text);
-}
 
 .badge-pending {
   background: color-mix(in srgb, var(--color-warning) 18%, white);
@@ -412,8 +413,20 @@
   transition: background 0.15s ease;
 }
 
-.qty-control__btn:hover {
+.qty-control__btn:hover:not(:disabled) {
   background: var(--color-bg);
+}
+
+.qty-control__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Larger variant for the product page, where the stepper sits next to a large button. */
+.qty-control--lg .qty-control__btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.125rem;
 }
 
 .qty-control__value {
@@ -468,6 +481,11 @@
   overflow-x: auto;
   padding-bottom: 0.25rem;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-chip {
@@ -556,6 +574,11 @@
 /* Purchases page */
 .purchase-search {
   width: 16rem;
+  max-width: 100%;
+}
+
+.product-search {
+  width: 20rem;
   max-width: 100%;
 }
 
@@ -673,6 +696,269 @@
   background: color-mix(in srgb, var(--color-primary) 15%, white);
   color: var(--color-primary-dark);
 }
+
+/* Toast */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 50;
+  width: min(28rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(34, 31, 46, 0.25);
+  pointer-events: auto;
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast__check {
+  flex-shrink: 0;
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast__action {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* Quick add on product cards */
+.quick-add {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+  border: none;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(34, 31, 46, 0.25);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.quick-add:hover {
+  background: var(--color-primary-dark);
+  transform: scale(1.05);
+}
+
+.quick-add:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Admin shell: phone-first (see DESIGN.md, "Admin on phones") */
+.admin-nav {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0.75rem -1rem 0;
+  padding: 0 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-top: 1px solid var(--color-border);
+  scrollbar-width: none;
+}
+
+.admin-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-nav .nav-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.admin-main {
+  padding: 1.5rem 1rem 6rem;
+}
+
+@media (min-width: 640px) {
+  .admin-nav {
+    margin: 1rem 0 0;
+    padding: 0.25rem 0 0;
+  }
+
+  .admin-main {
+    padding: 2rem 1.5rem;
+  }
+}
+
+.language-select {
+  width: auto;
+}
+
+/*
+ * Stacked tables: below 640px each row becomes a card (see DESIGN.md, "Lists instead of wide tables").
+ * Cells with data-label show that label on the left; .stack-thumb + .stack-title form the card head;
+ * .stack-actions becomes a footer row.
+ */
+@media (max-width: 639px) {
+  .table-wrap--stack {
+    overflow: visible;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table--stack > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack,
+  .table--stack > tbody {
+    display: block;
+  }
+
+  .table--stack > tbody > tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .table--stack > tbody > tr > td {
+    display: block;
+    padding: 0.25rem 0;
+    border: none;
+  }
+
+  .table--stack td.stack-thumb {
+    grid-column: 1;
+    padding-bottom: 0.5rem;
+  }
+
+  .table--stack td.stack-title {
+    grid-column: 2;
+    min-width: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .table--stack td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .table--stack td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+
+  .table--stack td.stack-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .table--stack td.stack-actions > * {
+    margin-left: 0;
+  }
+
+  /* Row actions get a 44px touch target on phones. */
+  .row-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The expanded receipt lines sit directly under their product card, not in a card of their own. */
+  .table--stack > tbody > tr.purchase-row {
+    display: block;
+    margin-top: -0.25rem;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table--stack .purchase-row > td {
+    padding: 0;
+    background: none;
+  }
+
+  .purchase-stat {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Edit reads as a neutral outline button so it can't be mistaken for the red Delete next to it. */
+  .table--stack td.stack-actions .link {
+    padding: 0 1rem;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+}
+
 
 /* Dashboard revenue */
 .revenue-card {
@@ -1143,8 +1429,17 @@
   color: #92400e;
 }
 
+/* Two-up grid on phones, a wrapping row from 640px (matches main's shortcut layout). */
 .dash-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .dash-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
 }

@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router-dom'
 import CartLink from '@/components/ui/CartLink'
 import CurrencySelect from '@/components/ui/CurrencySelect'
 import LanguageSelect from '@/components/ui/LanguageSelect'
+import Toast from '@/components/ui/Toast'
 import { useI18n } from '@/i18n/useI18n'
 
 export default function ShopLayout() {
@@ -20,6 +21,7 @@ export default function ShopLayout() {
         </div>
       </header>
       <Outlet />
+      <Toast />
     </div>
   )
 }

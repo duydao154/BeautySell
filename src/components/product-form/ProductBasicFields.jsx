@@ -14,7 +14,7 @@ export default function ProductBasicFields({ register, errors }) {
       <FormField id="description" label={t('common.description')} error={errors.description?.message}>
         <textarea
           id="description"
-          rows={30}
+          rows={8}
           className={fieldClass(errors.description, 'textarea')}
           {...register('description')}
         />

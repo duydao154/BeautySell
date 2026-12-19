@@ -1,0 +1,18 @@
+{
+  "name": "@beautysell/ai-admin-chat-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "direnv exec ../.. tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@beautysell/ai-core": "file:../core",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

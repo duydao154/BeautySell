@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useCartStore } from '@/store/cartStore'
+import { useAddToCart } from '@/hooks/useAddToCart'
 import { useFormatPrice } from '@/hooks/useFormatPrice'
 import { useI18n } from '@/i18n/useI18n'
 import { fetchPublicProduct } from '@/utils/products'
@@ -14,7 +14,8 @@ export default function ProductDetail() {
   const [shopId, setShopId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const addItem = useCartStore((state) => state.addItem)
+  const [quantity, setQuantity] = useState(1)
+  const addToCart = useAddToCart()
   const formatPrice = useFormatPrice()
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function ProductDetail() {
       setError('')
       setProduct(null)
       setShopId(null)
+      setQuantity(1)
 
       try {
         const [productData, resolvedShopId] = await Promise.all([
@@ -81,14 +83,17 @@ export default function ProductDetail() {
   function handleAddToCart() {
     if (!shopId) return
 
-    addItem({
+    const added = addToCart({
       productId: product.id,
       shopId,
       shopSlug: slug,
       name: product.name,
       price: product.price,
       image_url: product.image_url,
+      quantity,
     })
+
+    if (added) setQuantity(1)
   }
 
   return (
@@ -115,43 +120,61 @@ export default function ProductDetail() {
           )}
         </div>
 
-        <div className="flex min-h-0 flex-col lg:aspect-square lg:overflow-hidden">
+        <div className="flex flex-col">
           <h1 className="page-title">{product.name}</h1>
-          <p className="mt-3 text-xl">{formatPrice(product.price)}</p>
+          <p className="mt-3 text-2xl font-semibold">{formatPrice(product.price)}</p>
 
-          {isSoldOut && (
-            <p className="mt-3 text-sm font-medium text-muted">{t('product.soldOutMessage')}</p>
-          )}
-
-          {product.description && (
-            <div className="mt-6 min-h-0 flex-1 overflow-y-auto">
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted">
-                {product.description}
-              </p>
+          {isSoldOut ? (
+            <p className="mt-6 text-sm font-medium text-muted">{t('product.soldOutMessage')}</p>
+          ) : (
+            <div className="mt-6 flex items-center gap-3">
+              <div className="qty-control qty-control--lg" role="group" aria-label={t('common.quantity')}>
+                <button
+                  type="button"
+                  className="qty-control__btn"
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                  disabled={quantity <= 1}
+                  aria-label={t('cart.decreaseQty')}
+                >
+                  −
+                </button>
+                <output className="qty-control__value" aria-live="polite">{quantity}</output>
+                <button
+                  type="button"
+                  className="qty-control__btn"
+                  onClick={() => setQuantity((current) => current + 1)}
+                  aria-label={t('cart.increaseQty')}
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={!shopId}
+                onClick={handleAddToCart}
+                className="btn btn-primary btn-lg flex-1"
+              >
+                {t('product.addToCart')}
+              </button>
             </div>
           )}
 
-          <div className="mt-auto flex items-center justify-end gap-4 pt-6">
-            {product.external_link && (
-              <a
-                href={product.external_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link text-sm"
-              >
-                {t('product.viewOriginalListing')}
-              </a>
-            )}
-
-            <button
-              type="button"
-              disabled={isSoldOut || !shopId}
-              onClick={handleAddToCart}
-              className="btn btn-primary"
+          {product.external_link && (
+            <a
+              href={product.external_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link mt-4 self-start text-sm"
             >
-              {t('product.addToCart')}
-            </button>
-          </div>
+              {t('product.viewOriginalListing')}
+            </a>
+          )}
+
+          {product.description && (
+            <p className="mt-6 whitespace-pre-wrap border-t border-[var(--color-border)] pt-6 text-sm leading-relaxed text-muted">
+              {product.description}
+            </p>
+          )}
         </div>
       </div>
     </div>

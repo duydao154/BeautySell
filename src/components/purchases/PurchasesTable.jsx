@@ -21,8 +21,8 @@ export default function PurchasesTable({ products }) {
   }
 
   return (
-    <div className="table-wrap">
-      <table className="table">
+    <div className="table-wrap table-wrap--stack">
+      <table className="table table--stack">
         <thead>
           <tr>
             <th>{t('common.image')}</th>
@@ -45,10 +45,10 @@ export default function PurchasesTable({ products }) {
             return (
               <Fragment key={product.id}>
                 <tr>
-                  <td>
+                  <td className="stack-thumb">
                     <ProductThumb imageUrl={product.image_url} name={product.name} />
                   </td>
-                  <td>
+                  <td className="stack-title">
                     <div className="font-medium">{product.name}</div>
                     {product.ean && (
                       <div className="text-xs text-muted">
@@ -68,39 +68,42 @@ export default function PurchasesTable({ products }) {
                       {plural(summary.count, 'purchases.purchaseCount', 'purchases.purchaseCount_other')}
                     </button>
                   </td>
-                  <td className="text-muted whitespace-nowrap">
+                  <td className="text-muted whitespace-nowrap" data-label={t('purchases.bought')}>
                     {t('purchases.units', { count: summary.units })}
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="whitespace-nowrap" data-label={t('purchases.latestCost')}>
                     {product.cost_price == null ? t('common.emDash') : formatPrice(product.cost_price)}
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="whitespace-nowrap" data-label={t('purchases.costRange')}>
                     {summary.costChanged ? (
-                      <>
-                        <span style={{ color: 'var(--color-warning)' }} aria-hidden="true">
+                      <span>
+                        <span style={{ color: 'var(--color-warning-text)' }} aria-hidden="true">
                           ●{' '}
                         </span>
                         {formatPrice(summary.minCost)} – {formatPrice(summary.maxCost)}
-                      </>
+                      </span>
                     ) : (
                       <span className="text-muted">{t('common.emDash')}</span>
                     )}
                   </td>
-                  <td className="text-muted whitespace-nowrap">
+                  <td className="text-muted whitespace-nowrap" data-label={t('common.rrpPrice')}>
                     {product.rrp_price == null ? t('common.emDash') : formatPrice(product.rrp_price)}
                   </td>
-                  <td className="text-muted whitespace-nowrap">{formatPrice(product.price)}</td>
+                  <td className="text-muted whitespace-nowrap" data-label={t('purchases.salePrice')}>
+                    {formatPrice(product.price)}
+                  </td>
                   <td
                     className="whitespace-nowrap"
+                    data-label={t('common.margin')}
                     style={margin && margin.amount < 0 ? { color: 'var(--color-sold-out)' } : undefined}
                   >
                     {margin ? (
-                      <>
+                      <span>
                         {formatPrice(margin.amount)}
                         {margin.percent != null && (
                           <span className="text-muted ml-1">({margin.percent}%)</span>
                         )}
-                      </>
+                      </span>
                     ) : (
                       <span className="text-muted">{t('common.emDash')}</span>
                     )}

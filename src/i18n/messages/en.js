@@ -118,6 +118,12 @@ export default {
     noProducts: 'This shop doesn\'t have any products yet.',
     noProductsInCategory: 'No products in this category.',
     filterByCategory: 'Filter by category',
+    search: 'Search products',
+    searching: 'Searching…',
+    noSearchResults: 'No products match your search.',
+    resultCount: 'Showing {{shown}} of {{total}}',
+    loadMore: 'Load more',
+    loadingMore: 'Loading…',
   },
 
   product: {
@@ -140,6 +146,8 @@ export default {
   },
 
   cart: {
+    added: 'Added to cart: {{name}}',
+    viewCart: 'View cart',
     title: 'Cart',
     empty: 'Your cart is empty.',
     backToShop: '← Back to shop',
@@ -298,6 +306,8 @@ export default {
     loadingProduct: 'Loading product…',
     loadingProducts: 'Loading products…',
     noProducts: 'No products yet.',
+    searchProducts: 'Search name or EAN',
+    noSearchResults: 'No products match your search.',
     deleteProductConfirm: 'Delete "{{name}}"? This cannot be undone.',
     createProduct: 'Create product',
     updateProduct: 'Update product',
@@ -359,5 +369,38 @@ export default {
   language: {
     en: 'English',
     vi: 'Tiếng Việt',
+  },
+
+  adminAssistant: {
+    open: 'Ask the assistant',
+    title: 'Shop assistant',
+    close: 'Close assistant',
+    newChat: 'New chat',
+    intro: 'Ask about your stock, orders and sales. For example:',
+    examples: {
+      lowStock: 'What is running low?',
+      expiring: 'Which pending orders expire today?',
+      bestSellers: 'What sold best this month?',
+    },
+    placeholder: 'Ask a question…',
+    send: 'Send',
+    stop: 'Stop',
+    thinking: 'Thinking…',
+    tools: {
+      find_products: 'Looking up products…',
+      low_stock: 'Checking stock levels…',
+      pending_orders: 'Checking pending orders…',
+      sales_summary: 'Adding up sales…',
+      purchase_history: 'Looking up purchase costs…',
+    },
+    disclaimer: 'The assistant can only read data, and its answers can be wrong.',
+    errors: {
+      notConfigured: 'The assistant is not configured (VITE_ADMIN_CHAT_URL is missing).',
+      signedOut: 'Your session has expired. Please sign in again.',
+      network: 'Could not reach the assistant. Is the chat server running?',
+      tooMany: 'Too many questions in a short time. Please wait a moment.',
+      modelUnavailable: 'The AI model is not available yet. Please try again later.',
+      failed: 'The assistant could not answer. Please try again.',
+    },
   },
 }

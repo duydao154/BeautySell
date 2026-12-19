@@ -1,16 +1,27 @@
+import { applyProductSearch } from '@/utils/productSearch'
 import { supabase, unwrap } from '@/utils/supabaseClient'
 
-export async function fetchAdminProducts() {
-  const data = unwrap(
-    await supabase
-      .from('products')
-      .select(
-        'id, name, price, quantity, reserved_quantity, status, image_url, ean, category:categories(name)',
-      )
-      .order('name'),
+export const PRODUCT_PAGE_SIZE = 24
+export const ADMIN_PAGE_SIZE = 50
+
+// One page of the owner's products, filtered on the server.
+// Search matches the name (accent-insensitive) or, for digit queries, the EAN.
+export async function fetchAdminProducts({ search = '', page = 0, pageSize = ADMIN_PAGE_SIZE } = {}) {
+  const from = page * pageSize
+  let query = supabase
+    .from('products')
+    .select(
+      'id, name, price, quantity, reserved_quantity, status, image_url, ean, category:categories(name)',
+      { count: 'exact' },
+    )
+
+  query = applyProductSearch(query, search, { allowEan: true })
+
+  const { data, count } = unwrapWithCount(
+    await query.order('name').order('id').range(from, from + pageSize - 1),
   )
 
-  return data ?? []
+  return { products: data ?? [], total: count ?? 0 }
 }
 
 // Products with at least one purchase, each with its receipt lines (newest first).
@@ -53,16 +64,40 @@ export async function deleteProduct(id) {
   unwrap(await supabase.from('products').delete().eq('id', id))
 }
 
-export async function fetchPublicProductsByShopSlug(slug) {
+// One page of a shop's public products, filtered by search text and category on the server.
+export async function fetchPublicProductsByShopSlug(
+  slug,
+  { search = '', category = 'all', page = 0, pageSize = PRODUCT_PAGE_SIZE } = {},
+) {
+  const from = page * pageSize
+  let query = supabase
+    .from('products_public')
+    .select('*', { count: 'exact' })
+    .eq('shop_slug', slug)
+
+  if (category !== 'all') query = query.eq('category_name', category)
+  query = applyProductSearch(query, search)
+
+  const { data, count } = unwrapWithCount(
+    await query.order('name').order('id').range(from, from + pageSize - 1),
+  )
+
+  return { products: data ?? [], total: count ?? 0 }
+}
+
+// Distinct category names used by a shop's products (only one column is fetched).
+export async function fetchPublicCategoryNames(slug) {
   const data = unwrap(
     await supabase
       .from('products_public')
-      .select('*')
+      .select('category_name')
       .eq('shop_slug', slug)
-      .order('name'),
+      .not('category_name', 'is', null),
   )
 
-  return data ?? []
+  return [...new Set((data ?? []).map((row) => row.category_name))].sort((a, b) =>
+    a.localeCompare(b),
+  )
 }
 
 export async function fetchPublicProduct(slug, productId) {
@@ -92,4 +127,9 @@ export async function fetchPurchaseSpend() {
   )
 
   return data ?? []
+}
+
+function unwrapWithCount({ data, count, error }) {
+  if (error) throw error
+  return { data, count }
 }
