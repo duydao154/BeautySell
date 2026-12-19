@@ -1,7 +1,7 @@
 :root {
   /* Brand */
-  --color-primary: #ff6b4a;
-  --color-primary-dark: #e8512f;
+  --color-primary: #d03f24;
+  --color-primary-dark: #a8321b;
   --color-secondary: #14b8a6;
   --color-secondary-dark: #0f8f86;
   --color-accent: #ffc93c;
@@ -20,6 +20,7 @@
   --color-success: #16a34a;
   --color-sold-out: #e53e3e;
   --color-warning: #f59e0b;
+  --color-warning-text: #b45309;
 
   /* Platform-specific */
   --color-whatsapp: #25d366;
@@ -99,6 +100,11 @@
 
 .btn-block {
   width: 100%;
+}
+
+.btn-lg {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
 }
 
 /* Cards & surfaces */
@@ -559,6 +565,11 @@
   max-width: 100%;
 }
 
+.product-search {
+  width: 20rem;
+  max-width: 100%;
+}
+
 .purchase-stat {
   min-width: 9rem;
   padding: 0.625rem 0.875rem;
@@ -672,4 +683,126 @@
   border-radius: 9999px;
   background: color-mix(in srgb, var(--color-primary) 15%, white);
   color: var(--color-primary-dark);
+}
+
+/* Toast */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 50;
+  width: min(28rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(34, 31, 46, 0.25);
+  pointer-events: auto;
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast__check {
+  flex-shrink: 0;
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast__action {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* Quantity stepper */
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.qty-stepper button {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.125rem;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.qty-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qty-stepper output {
+  min-width: 2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Quick add on product cards */
+.quick-add {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+  border: none;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(34, 31, 46, 0.25);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.quick-add:hover {
+  background: var(--color-primary-dark);
+  transform: scale(1.05);
+}
+
+.quick-add:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }

@@ -40,7 +40,7 @@ export default function ProductsTable({ products, deletingId, onDelete }) {
               <td className="text-muted">
                 {product.quantity} {t('common.totalLabel')}
                 {product.reserved_quantity > 0 && (
-                  <span style={{ color: 'var(--color-warning)', marginLeft: '6px' }}>
+                  <span style={{ color: 'var(--color-warning-text)', marginLeft: '6px' }}>
                     ({product.reserved_quantity} {t('common.reserved')},{' '}
                     {product.quantity - product.reserved_quantity} {t('common.free')})
                   </span>

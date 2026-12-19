@@ -118,6 +118,12 @@ export default {
     noProducts: 'Cửa hàng này chưa có sản phẩm nào.',
     noProductsInCategory: 'Không có sản phẩm trong danh mục này.',
     filterByCategory: 'Lọc theo danh mục',
+    search: 'Tìm sản phẩm',
+    searching: 'Đang tìm…',
+    noSearchResults: 'Không có sản phẩm phù hợp.',
+    resultCount: 'Hiển thị {{shown}} / {{total}}',
+    loadMore: 'Xem thêm',
+    loadingMore: 'Đang tải…',
   },
 
   product: {
@@ -140,6 +146,8 @@ export default {
   },
 
   cart: {
+    added: 'Đã thêm vào giỏ: {{name}}',
+    viewCart: 'Xem giỏ hàng',
     title: 'Giỏ hàng',
     empty: 'Giỏ hàng của bạn đang trống.',
     backToShop: '← Quay lại cửa hàng',
@@ -241,6 +249,8 @@ export default {
     loadingProduct: 'Đang tải sản phẩm…',
     loadingProducts: 'Đang tải sản phẩm…',
     noProducts: 'Chưa có sản phẩm nào.',
+    searchProducts: 'Tìm theo tên hoặc EAN',
+    noSearchResults: 'Không có sản phẩm phù hợp.',
     deleteProductConfirm: 'Xóa "{{name}}"? Hành động này không thể hoàn tác.',
     createProduct: 'Tạo sản phẩm',
     updateProduct: 'Cập nhật sản phẩm',

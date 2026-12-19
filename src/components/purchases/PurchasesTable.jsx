@@ -77,7 +77,7 @@ export default function PurchasesTable({ products }) {
                   <td className="whitespace-nowrap">
                     {summary.costChanged ? (
                       <>
-                        <span style={{ color: 'var(--color-warning)' }} aria-hidden="true">
+                        <span style={{ color: 'var(--color-warning-text)' }} aria-hidden="true">
                           ●{' '}
                         </span>
                         {formatPrice(summary.minCost)} – {formatPrice(summary.maxCost)}

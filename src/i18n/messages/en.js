@@ -118,6 +118,12 @@ export default {
     noProducts: 'This shop doesn\'t have any products yet.',
     noProductsInCategory: 'No products in this category.',
     filterByCategory: 'Filter by category',
+    search: 'Search products',
+    searching: 'Searching…',
+    noSearchResults: 'No products match your search.',
+    resultCount: 'Showing {{shown}} of {{total}}',
+    loadMore: 'Load more',
+    loadingMore: 'Loading…',
   },
 
   product: {
@@ -140,6 +146,8 @@ export default {
   },
 
   cart: {
+    added: 'Added to cart: {{name}}',
+    viewCart: 'View cart',
     title: 'Cart',
     empty: 'Your cart is empty.',
     backToShop: '← Back to shop',
@@ -241,6 +249,8 @@ export default {
     loadingProduct: 'Loading product…',
     loadingProducts: 'Loading products…',
     noProducts: 'No products yet.',
+    searchProducts: 'Search name or EAN',
+    noSearchResults: 'No products match your search.',
     deleteProductConfirm: 'Delete "{{name}}"? This cannot be undone.',
     createProduct: 'Create product',
     updateProduct: 'Update product',
