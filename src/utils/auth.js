@@ -19,3 +19,10 @@ export async function signOut() {
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }
+
+// True when the signed-in user is a superuser (manages every shop).
+export async function fetchIsSuperuser() {
+  const { data, error } = await supabase.rpc('is_superuser')
+  if (error) throw error
+  return data === true
+}

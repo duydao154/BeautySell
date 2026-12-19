@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import RevenueChart from '@/components/dashboard/RevenueChart'
 import { INTL_LOCALES } from '@/i18n/messages'
 import { getLocale } from '@/i18n/runtime'
+import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { formatPrice } from '@/utils/format'
 import { fetchFulfilledOrders } from '@/utils/orders'
@@ -11,6 +12,7 @@ const PERIODS = ['7', '30', '90']
 
 export default function RevenueCard() {
   const { t, mapError } = useI18n()
+  const { shopId } = useShop()
   const [period, setPeriod] = useState('30')
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -23,7 +25,7 @@ export default function RevenueCard() {
       setLoading(true)
       setError('')
       try {
-        const data = await fetchFulfilledOrders(periodStart(period))
+        const data = await fetchFulfilledOrders(shopId, periodStart(period))
         if (!cancelled) setOrders(data)
       } catch (queryError) {
         if (!cancelled) {
@@ -38,7 +40,7 @@ export default function RevenueCard() {
     return () => {
       cancelled = true
     }
-  }, [period, mapError])
+  }, [shopId, period, mapError])
 
   const series = useMemo(() => buildRevenueSeries(orders, period), [orders, period])
 

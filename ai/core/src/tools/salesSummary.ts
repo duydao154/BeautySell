@@ -19,7 +19,7 @@ type RpcResult = {
  * Fulfilled orders between `from` (inclusive) and `to` (exclusive), via the
  * security-invoker SQL function public.ai_sales_summary, so RLS still applies.
  */
-export async function salesSummary(db: SupabaseClient, from: string, to: string): Promise<SalesSummary> {
+export async function salesSummary(db: SupabaseClient, shopId: string, from: string, to: string): Promise<SalesSummary> {
   const fromDate = new Date(from)
   const toDate = new Date(to)
   if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
@@ -30,6 +30,7 @@ export async function salesSummary(db: SupabaseClient, from: string, to: string)
   }
 
   const { data, error } = await db.rpc('ai_sales_summary', {
+    p_shop_id: shopId,
     p_from: fromDate.toISOString(),
     p_to: toDate.toISOString(),
   })

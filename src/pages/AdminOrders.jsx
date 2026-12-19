@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import OrderCard from '@/components/orders/OrderCard'
 import { useOrderActions } from '@/hooks/useOrderActions'
+import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { fetchAdminOrders } from '@/utils/orders'
 
@@ -8,6 +9,7 @@ const ORDER_STATUSES = ['pending', 'fulfilled', 'cancelled', 'expired']
 
 export default function AdminOrders() {
   const { t, mapError } = useI18n()
+  const { shopId } = useShop()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -29,7 +31,7 @@ export default function AdminOrders() {
       setError('')
 
       try {
-        const data = await fetchAdminOrders()
+        const data = await fetchAdminOrders(shopId)
         if (!cancelled) setOrders(data)
       } catch (queryError) {
         if (!cancelled) {
@@ -46,7 +48,7 @@ export default function AdminOrders() {
     return () => {
       cancelled = true
     }
-  }, [refreshKey, mapError])
+  }, [shopId, refreshKey, mapError])
 
   const { expireStaleOrders } = useOrderActions(refreshOrders)
 

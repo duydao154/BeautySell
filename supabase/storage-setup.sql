@@ -12,7 +12,7 @@ for select
 to public
 using (bucket_id = 'product-images');
 
--- Shop owners can upload images under their shop folder: {shop_id}/...
+-- Shop owners (and superusers) can upload images under the shop folder: {shop_id}/...
 create policy "Shop owners upload product images"
 on storage.objects
 for insert
@@ -20,7 +20,7 @@ to authenticated
 with check (
   bucket_id = 'product-images'
   and (storage.foldername(name))[1] in (
-    select id::text from public.shops where owner_id = auth.uid()
+    select id::text from public.shops where public.is_shop_owner(id)
   )
 );
 
@@ -32,7 +32,7 @@ to authenticated
 using (
   bucket_id = 'product-images'
   and (storage.foldername(name))[1] in (
-    select id::text from public.shops where owner_id = auth.uid()
+    select id::text from public.shops where public.is_shop_owner(id)
   )
 );
 
@@ -44,6 +44,6 @@ to authenticated
 using (
   bucket_id = 'product-images'
   and (storage.foldername(name))[1] in (
-    select id::text from public.shops where owner_id = auth.uid()
+    select id::text from public.shops where public.is_shop_owner(id)
   )
 );

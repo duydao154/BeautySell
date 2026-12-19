@@ -40,13 +40,14 @@ type Row = {
  * appear in the name, accents optional. Max 10 products, 20 purchases each. RLS limits rows to
  * the owner's own products and purchases.
  */
-export async function purchaseHistory(db: SupabaseClient, product: string): Promise<PurchaseHistory[]> {
+export async function purchaseHistory(db: SupabaseClient, shopId: string, product: string): Promise<PurchaseHistory[]> {
   const text = product.trim()
   let query = db
     .from('products')
     .select(
       'id, name, ean, price, purchases:product_purchases(purchased_on, invoice_number, quantity, unit_cost, unit_rrp, discount_pct)',
     )
+    .eq('shop_id', shopId)
 
   if (/^\d{8,14}$/.test(text)) {
     query = query.eq('ean', text)

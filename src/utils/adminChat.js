@@ -10,9 +10,9 @@ const ADMIN_CHAT_URL = import.meta.env.VITE_ADMIN_CHAT_URL
  * Sends the conversation to the admin chat endpoint and streams its
  * server-sent events to `onEvent`. Throws coded errors (adminAssistant.errors.*).
  *
- * @param {{ locale: 'en' | 'vi', messages: ChatMessage[], onEvent: (event: ChatEvent) => void, signal?: AbortSignal }} options
+ * @param {{ locale: 'en' | 'vi', shopId: string, messages: ChatMessage[], onEvent: (event: ChatEvent) => void, signal?: AbortSignal }} options
  */
-export async function streamAdminChat({ locale, messages, onEvent, signal }) {
+export async function streamAdminChat({ locale, shopId, messages, onEvent, signal }) {
   if (!ADMIN_CHAT_URL) throw createCodedError('adminAssistant.errors.notConfigured')
 
   const { data } = await supabase.auth.getSession()
@@ -24,7 +24,7 @@ export async function streamAdminChat({ locale, messages, onEvent, signal }) {
     response = await fetch(ADMIN_CHAT_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale, messages }),
+      body: JSON.stringify({ locale, shopId, messages }),
       signal,
     })
   } catch (error) {

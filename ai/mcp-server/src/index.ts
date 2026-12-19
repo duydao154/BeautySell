@@ -1,14 +1,26 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod'
-import { findProducts, lowStock, pendingOrders, purchaseHistory, salesSummary } from '@beautysell/ai-core'
+import {
+  canManageShop,
+  findProducts,
+  lowStock,
+  ownShopId,
+  pendingOrders,
+  purchaseHistory,
+  salesSummary,
+} from '@beautysell/ai-core'
 import { signInFromEnv } from './auth.ts'
 
-// Local MCP server over stdio with 4 read-only admin tools.
-// Every query runs as the signed-in owner, so RLS limits answers to their shop.
+// Local MCP server over stdio with read-only admin tools for one shop.
+// Every query runs as the signed-in user and is filtered to that shop; RLS is the second check.
+// Shop: AI_SHOP_ID if set (needed for a superuser), else the shop the signed-in owner owns.
 // Never write to stdout here: it carries the MCP protocol. Log with console.error.
 
 const db = await signInFromEnv()
+const shopId = process.env.AI_SHOP_ID || (await ownShopId(db))
+if (!shopId) throw new Error('No shop: set AI_SHOP_ID (required for a superuser) or sign in as a shop owner')
+if (!(await canManageShop(db, shopId))) throw new Error(`Signed-in user cannot manage shop ${shopId}`)
 
 const server = new McpServer({ name: 'beautysell-admin', version: '0.1.0' })
 
@@ -30,7 +42,7 @@ server.registerTool(
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ text }) => asText(await findProducts(db, text)),
+  async ({ text }) => asText(await findProducts(db, shopId, text)),
 )
 
 server.registerTool(
@@ -44,7 +56,7 @@ server.registerTool(
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ threshold }) => asText(await lowStock(db, threshold)),
+  async ({ threshold }) => asText(await lowStock(db, shopId, threshold)),
 )
 
 server.registerTool(
@@ -57,7 +69,7 @@ server.registerTool(
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ hoursLeft }) => asText(await pendingOrders(db, hoursLeft)),
+  async ({ hoursLeft }) => asText(await pendingOrders(db, shopId, hoursLeft)),
 )
 
 server.registerTool(
@@ -74,7 +86,7 @@ server.registerTool(
       .refine((v) => v.from < v.to, { message: 'from must be before to' }),
     annotations: { readOnlyHint: true },
   },
-  async ({ from, to }) => asText(await salesSummary(db, from, to)),
+  async ({ from, to }) => asText(await salesSummary(db, shopId, from, to)),
 )
 
 server.registerTool(
@@ -93,7 +105,7 @@ server.registerTool(
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ product }) => asText(await purchaseHistory(db, product)),
+  async ({ product }) => asText(await purchaseHistory(db, shopId, product)),
 )
 
 await server.connect(new StdioServerTransport())

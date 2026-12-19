@@ -18,8 +18,9 @@ export const useAdminChatStore = create((set, get) => ({
   /**
    * @param {string} text
    * @param {'en' | 'vi'} locale
+   * @param {string} shopId shop the questions are about
    */
-  send: async (text, locale) => {
+  send: async (text, locale, shopId) => {
     const question = text.trim()
     if (!question || get().streaming) return
 
@@ -44,6 +45,7 @@ export const useAdminChatStore = create((set, get) => ({
     try {
       await streamAdminChat({
         locale,
+        shopId,
         messages: history.slice(-MAX_HISTORY),
         signal: controller.signal,
         onEvent: (event) => {

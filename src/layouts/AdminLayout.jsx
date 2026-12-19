@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AdminAssistant from '@/components/admin/AdminAssistant'
+import SuperuserShopPicker from '@/components/admin/SuperuserShopPicker'
 import LanguageSelect from '@/components/ui/LanguageSelect'
 import { ShopProvider } from '@/context/ShopProvider'
 import { useAuth } from '@/hooks/useAuth'
@@ -21,8 +22,8 @@ export default function AdminLayout() {
 function AdminLayoutShell() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { shop, loading, error } = useShop()
-  const { t, mapError } = useI18n()
+  const { shop, isSuperuser, switchShop } = useShop()
+  const { t } = useI18n()
   const [signingOut, setSigningOut] = useState(false)
   const navRef = useRef(null)
   const { pathname } = useLocation()
@@ -36,17 +37,22 @@ function AdminLayoutShell() {
 
   async function handleSignOut() {
     setSigningOut(true)
+    switchShop(null)
     await signOut()
     navigate('/admin/login', { replace: true })
   }
+
+  const showNav = shop || isSuperuser
 
   return (
     <div className="min-h-[60vh]">
       <header className="page-header px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="brand-label">{t('app.admin')}</p>
-            {shop ? (
+            <p className="brand-label">{isSuperuser ? t('superuser.label') : t('app.admin')}</p>
+            {isSuperuser ? (
+              <SuperuserShopPicker />
+            ) : shop ? (
               <p className="mt-0.5 truncate text-sm font-medium">{shop.name}</p>
             ) : (
               user?.email && <p className="mt-0.5 text-sm text-muted">{user.email}</p>
@@ -65,39 +71,38 @@ function AdminLayoutShell() {
           </div>
         </div>
 
-        {shop && (
+        {showNav && (
           <nav ref={navRef} className="admin-nav">
-            <NavLink to="/admin" end className={navLinkClass}>
-              {t('nav.dashboard')}
-            </NavLink>
-            <NavLink to="/admin/products" className={navLinkClass}>
-              {t('nav.products')}
-            </NavLink>
-            <NavLink to="/admin/purchases" className={navLinkClass}>
-              {t('nav.purchases')}
-            </NavLink>
-            <NavLink to="/admin/orders" className={navLinkClass}>
-              {t('nav.orders')}
-            </NavLink>
-            <NavLink to="/admin/categories" className={navLinkClass}>
-              {t('nav.categories')}
-            </NavLink>
+            {isSuperuser && (
+              <NavLink to="/admin/shops" className={navLinkClass}>
+                {t('nav.shops')}
+              </NavLink>
+            )}
+            {shop && (
+              <>
+                <NavLink to="/admin" end className={navLinkClass}>
+                  {t('nav.dashboard')}
+                </NavLink>
+                <NavLink to="/admin/products" className={navLinkClass}>
+                  {t('nav.products')}
+                </NavLink>
+                <NavLink to="/admin/purchases" className={navLinkClass}>
+                  {t('nav.purchases')}
+                </NavLink>
+                <NavLink to="/admin/orders" className={navLinkClass}>
+                  {t('nav.orders')}
+                </NavLink>
+                <NavLink to="/admin/categories" className={navLinkClass}>
+                  {t('nav.categories')}
+                </NavLink>
+              </>
+            )}
           </nav>
         )}
       </header>
 
       <main className="admin-main">
-        {loading ? (
-          <p className="text-sm text-muted">{t('admin.loadingShop')}</p>
-        ) : error ? (
-          <div role="alert" className="alert-error">
-            {t('errors.failedLoadShop')} {mapError(error)}
-          </div>
-        ) : !shop ? (
-          <div className="alert-info">{t('admin.noShop')}</div>
-        ) : (
-          <Outlet />
-        )}
+        <Outlet />
       </main>
 
       {shop && <AdminAssistant />}

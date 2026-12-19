@@ -11,9 +11,9 @@ import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 
 export default function AdminDashboard() {
-  const { shop } = useShop()
+  const { shop, shopId } = useShop()
   const { t } = useI18n()
-  const { loading, error, stock, orders, months } = useDashboardData()
+  const { loading, error, stock, orders, months } = useDashboardData(shopId)
 
   return (
     <div className="dash">

@@ -6,7 +6,7 @@ import { fetchDashboardProducts, fetchPurchaseSpend } from '@/utils/products'
 
 const ORDER_DAYS = 30
 
-export function useDashboardData() {
+export function useDashboardData(shopId) {
   const { mapError } = useI18n()
   const [state, setState] = useState({ loading: true, error: '', stock: null, orders: null, months: [] })
 
@@ -15,9 +15,9 @@ export function useDashboardData() {
     const now = new Date()
 
     Promise.all([
-      fetchDashboardProducts(),
-      fetchRecentOrders(windowStartDate(now, ORDER_DAYS)),
-      fetchPurchaseSpend(),
+      fetchDashboardProducts(shopId),
+      fetchRecentOrders(shopId, windowStartDate(now, ORDER_DAYS)),
+      fetchPurchaseSpend(shopId),
     ])
       .then(([products, orders, purchases]) => {
         if (cancelled) return
@@ -36,7 +36,7 @@ export function useDashboardData() {
     return () => {
       cancelled = true
     }
-  }, [mapError])
+  }, [shopId, mapError])
 
   return state
 }

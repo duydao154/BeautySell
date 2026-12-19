@@ -9,6 +9,12 @@ const BACKEND_ERROR_TOKENS = [
   'invalid_channel',
   'order_already_fulfilled',
   'order_already_cancelled',
+  'owner_is_superuser',
+  'owner_has_shop',
+  'user_not_found',
+  'not_superuser',
+  'shops_slug_key',
+  'orders_shop_id_fkey',
 ]
 
 /**
