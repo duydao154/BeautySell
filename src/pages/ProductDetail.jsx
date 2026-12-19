@@ -128,18 +128,20 @@ export default function ProductDetail() {
             <p className="mt-6 text-sm font-medium text-muted">{t('product.soldOutMessage')}</p>
           ) : (
             <div className="mt-6 flex items-center gap-3">
-              <div className="qty-stepper" role="group" aria-label={t('common.quantity')}>
+              <div className="qty-control qty-control--lg" role="group" aria-label={t('common.quantity')}>
                 <button
                   type="button"
+                  className="qty-control__btn"
                   onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                   disabled={quantity <= 1}
                   aria-label={t('cart.decreaseQty')}
                 >
                   −
                 </button>
-                <output aria-live="polite">{quantity}</output>
+                <output className="qty-control__value" aria-live="polite">{quantity}</output>
                 <button
                   type="button"
+                  className="qty-control__btn"
                   onClick={() => setQuantity((current) => current + 1)}
                   aria-label={t('cart.increaseQty')}
                 >

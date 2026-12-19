@@ -74,28 +74,30 @@ export default function AdminOrders() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">{t('orders.title')}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          {['all', ...ORDER_STATUSES].map((status) => (
-            <button
-              key={status}
-              type="button"
-              onClick={() => setStatusFilter(status)}
-              className={`btn ${statusFilter === status ? 'btn-primary' : 'btn-outline'}`}
-            >
-              {status === 'all' ? t('common.all') : t(`orderStatus.${status}`)}
-            </button>
-          ))}
+        <button
+          type="button"
+          onClick={handleExpireStale}
+          disabled={expiringStale}
+          className="btn btn-outline"
+        >
+          {expiringStale ? t('common.expiring') : t('orders.expireStale')}
+        </button>
+      </div>
+
+      <div className="filter-chips mb-6" role="group" aria-label={t('common.status')}>
+        {['all', ...ORDER_STATUSES].map((status) => (
           <button
+            key={status}
             type="button"
-            onClick={handleExpireStale}
-            disabled={expiringStale}
-            className="btn btn-outline"
+            onClick={() => setStatusFilter(status)}
+            aria-pressed={statusFilter === status}
+            className={`filter-chip${statusFilter === status ? ' filter-chip--active' : ''}`}
           >
-            {expiringStale ? t('common.expiring') : t('orders.expireStale')}
+            {status === 'all' ? t('common.all') : t(`orderStatus.${status}`)}
           </button>
-        </div>
+        ))}
       </div>
 
       {error && (

@@ -12,7 +12,7 @@ export default function AdminDashboard() {
       <p className="page-subtitle">
         {t('admin.managing', { name: shop.name, slug: shop.slug })}
       </p>
-      <div className="mt-6 flex gap-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:gap-4">
         <Link to="/admin/products" className="card card-link px-4 py-3 text-sm font-medium">
           {t('admin.manageProducts')}
         </Link>

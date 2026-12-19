@@ -94,7 +94,7 @@ export default function AdminPurchases() {
         <p className="text-sm text-muted">{t('purchases.empty')}</p>
       ) : (
         <>
-          <div className="mb-5 flex flex-wrap gap-3">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
             <Stat label={t('purchases.receiptLines')} value={totals.lines} />
             <Stat label={t('purchases.unitsBought')} value={totals.units} />
             <Stat label={t('purchases.products')} value={totals.products} />

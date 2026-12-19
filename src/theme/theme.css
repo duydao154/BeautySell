@@ -4,7 +4,6 @@
   --color-primary-dark: #a8321b;
   --color-secondary: #14b8a6;
   --color-secondary-dark: #0f8f86;
-  --color-accent: #ffc93c;
 
   /* Surfaces */
   --color-bg: #fffbf7;
@@ -151,10 +150,6 @@
   color: var(--color-success);
 }
 
-.badge-accent {
-  background: var(--color-accent);
-  color: var(--color-text);
-}
 
 .badge-pending {
   background: color-mix(in srgb, var(--color-warning) 18%, white);
@@ -418,8 +413,20 @@
   transition: background 0.15s ease;
 }
 
-.qty-control__btn:hover {
+.qty-control__btn:hover:not(:disabled) {
   background: var(--color-bg);
+}
+
+.qty-control__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Larger variant for the product page, where the stepper sits next to a large button. */
+.qty-control--lg .qty-control__btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.125rem;
 }
 
 .qty-control__value {
@@ -474,6 +481,11 @@
   overflow-x: auto;
   padding-bottom: 0.25rem;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-chip {
@@ -745,37 +757,6 @@
   }
 }
 
-/* Quantity stepper */
-.qty-stepper {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
-.qty-stepper button {
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: 1.125rem;
-  color: var(--color-text);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.qty-stepper button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.qty-stepper output {
-  min-width: 2rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-align: center;
-}
-
 /* Quick add on product cards */
 .quick-add {
   position: absolute;
@@ -805,4 +786,175 @@
 .quick-add:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
+}
+
+/* Admin shell: phone-first (see DESIGN.md, "Admin on phones") */
+.admin-nav {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0.75rem -1rem 0;
+  padding: 0 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-top: 1px solid var(--color-border);
+  scrollbar-width: none;
+}
+
+.admin-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-nav .nav-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.admin-main {
+  padding: 1.5rem 1rem 6rem;
+}
+
+@media (min-width: 640px) {
+  .admin-nav {
+    margin: 1rem 0 0;
+    padding: 0.25rem 0 0;
+  }
+
+  .admin-main {
+    padding: 2rem 1.5rem;
+  }
+}
+
+.language-select {
+  width: auto;
+}
+
+/*
+ * Stacked tables: below 640px each row becomes a card (see DESIGN.md, "Lists instead of wide tables").
+ * Cells with data-label show that label on the left; .stack-thumb + .stack-title form the card head;
+ * .stack-actions becomes a footer row.
+ */
+@media (max-width: 639px) {
+  .table-wrap--stack {
+    overflow: visible;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table--stack > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack,
+  .table--stack > tbody {
+    display: block;
+  }
+
+  .table--stack > tbody > tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .table--stack > tbody > tr > td {
+    display: block;
+    padding: 0.25rem 0;
+    border: none;
+  }
+
+  .table--stack td.stack-thumb {
+    grid-column: 1;
+    padding-bottom: 0.5rem;
+  }
+
+  .table--stack td.stack-title {
+    grid-column: 2;
+    min-width: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .table--stack td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .table--stack td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+
+  .table--stack td.stack-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .table--stack td.stack-actions > * {
+    margin-left: 0;
+  }
+
+  /* Row actions get a 44px touch target on phones. */
+  .row-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The expanded receipt lines sit directly under their product card, not in a card of their own. */
+  .table--stack > tbody > tr.purchase-row {
+    display: block;
+    margin-top: -0.25rem;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table--stack .purchase-row > td {
+    padding: 0;
+    background: none;
+  }
+
+  .purchase-stat {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Edit reads as a neutral outline button so it can't be mistaken for the red Delete next to it. */
+  .table--stack td.stack-actions .link {
+    padding: 0 1rem;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
 }

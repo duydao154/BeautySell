@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T13:21:28.358762+00:00",
+  "title": "Design System: BeautySell",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Drugstore Rust",
+        "canonical": "#d03f24",
+        "tonalRamp": [
+          "#361b16",
+          "#712214",
+          "#a1311c",
+          "#d13f24",
+          "#e16851",
+          "#ea9585",
+          "#f3c2b9",
+          "#f8efed"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Deep Rust",
+        "canonical": "#a8321b",
+        "tonalRamp": [
+          "#371b16",
+          "#722212",
+          "#a3301a",
+          "#d33f22",
+          "#e3674f",
+          "#eb9584",
+          "#f4c2b9",
+          "#f8efed"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Pharmacy Teal",
+        "canonical": "#14b8a6",
+        "tonalRamp": [
+          "#143935",
+          "#0d786c",
+          "#13aa9a",
+          "#18ddc7",
+          "#47ebd9",
+          "#7ef1e4",
+          "#b5f7f0",
+          "#ecf8f7"
+        ]
+      },
+      "secondary-dark": {
+        "role": "secondary",
+        "displayName": "Deep Teal",
+        "canonical": "#0f8f86",
+        "tonalRamp": [
+          "#143936",
+          "#0d7870",
+          "#12aba0",
+          "#17ded0",
+          "#46ece0",
+          "#7ef1e9",
+          "#b5f7f3",
+          "#ecf8f8"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Shelf Paper",
+        "canonical": "#fffbf7",
+        "tonalRamp": [
+          "#3d260f",
+          "#854200",
+          "#bd5e00",
+          "#f57a00",
+          "#ff9933",
+          "#ffb870",
+          "#ffd6ad",
+          "#faf2eb"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#f0e9e2",
+        "tonalRamp": [
+          "#2e261f",
+          "#57422d",
+          "#7c5e40",
+          "#a17a53",
+          "#b99979",
+          "#ceb8a1",
+          "#e3d6c9",
+          "#f5f2f0"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#221f2e",
+        "tonalRamp": [
+          "#24222b",
+          "#3b354f",
+          "#534c71",
+          "#6c6392",
+          "#8d85ad",
+          "#afaac6",
+          "#d1cede",
+          "#f1f1f4"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6b7280",
+        "tonalRamp": [
+          "#242628",
+          "#3c4048",
+          "#565c67",
+          "#6f7785",
+          "#9096a2",
+          "#b1b5be",
+          "#d3d5da",
+          "#f2f2f3"
+        ]
+      },
+      "text-on-primary": {
+        "role": "neutral",
+        "displayName": "On-Rust White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Fulfilled Green",
+        "canonical": "#16a34a",
+        "tonalRamp": [
+          "#153822",
+          "#107535",
+          "#16a64b",
+          "#1dd862",
+          "#4be785",
+          "#81eea9",
+          "#b7f5ce",
+          "#ecf8f1"
+        ]
+      },
+      "sold-out": {
+        "role": "status",
+        "displayName": "Sold-out Red",
+        "canonical": "#e53e3e",
+        "tonalRamp": [
+          "#381515",
+          "#751010",
+          "#a61616",
+          "#d81d1d",
+          "#e74b4b",
+          "#ee8181",
+          "#f5b7b7",
+          "#f8ecec"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Pending Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": [
+          "#3b2c11",
+          "#7f5205",
+          "#b57507",
+          "#eb970a",
+          "#f7b13b",
+          "#f9c876",
+          "#fce0b1",
+          "#f9f4eb"
+        ]
+      },
+      "warning-text": {
+        "role": "status",
+        "displayName": "Amber Text",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#3b2311",
+          "#7e3a06",
+          "#b45309",
+          "#e96c0c",
+          "#f58d3d",
+          "#f8af77",
+          "#fbd1b1",
+          "#f9f1eb"
+        ]
+      },
+      "whatsapp": {
+        "role": "status",
+        "displayName": "WhatsApp Green",
+        "canonical": "#25d366",
+        "tonalRamp": [
+          "#163622",
+          "#147137",
+          "#1ca14e",
+          "#25d065",
+          "#51e187",
+          "#86eaab",
+          "#baf3cf",
+          "#edf8f1"
+        ]
+      },
+      "messenger": {
+        "role": "status",
+        "displayName": "Messenger Blue",
+        "canonical": "#0084ff",
+        "tonalRamp": [
+          "#0f273d",
+          "#004585",
+          "#0062bd",
+          "#007ff5",
+          "#339dff",
+          "#70baff",
+          "#add8ff",
+          "#ebf3fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles: shop name, product name, Cart, admin titles."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Product price under the name on the product page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text and product names on cards."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Most UI text: buttons, inputs, table cells, chips."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase table column headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 2px 12px rgba(34, 31, 46, 0.08)",
+        "purpose": "Every card and table container at rest."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 4px 16px rgba(34, 31, 46, 0.12)",
+        "purpose": "Linked card on hover."
+      },
+      {
+        "name": "quick-add",
+        "value": "0 2px 8px rgba(34, 31, 46, 0.25)",
+        "purpose": "Quick-add button over product photos."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px rgba(34, 31, 46, 0.25)",
+        "purpose": "Toast floating above the page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ui-fast",
+        "value": "0.15s ease",
+        "purpose": "Colour, border and shadow changes on buttons, links, inputs and cards."
+      },
+      {
+        "name": "toast-in",
+        "value": "0.2s ease-out",
+        "purpose": "Toast slides up 0.5rem and fades in; off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container",
+        "value": "1126px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action: Add to Cart, Send Order, Sign in.",
+      "html": "<button class=\"ds-btn-primary\">Add to Cart</button>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-btn-primary{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;font-size:14px;font-weight:500;line-height:20px;border-radius:8px;cursor:pointer;transition:background .15s ease;border:none;background:#d03f24;color:#fff}.ds-btn-primary:hover{background:#a8321b}.ds-btn-primary:focus-visible{outline:2px solid #221f2e;outline-offset:2px}.ds-btn-primary:active{background:#a8321b}.ds-btn-primary:disabled{opacity:.6;cursor:not-allowed}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions: Clear cart, Sign out, unselected filters.",
+      "html": "<button class=\"ds-btn-outline\">Clear cart</button>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-btn-outline{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;font-size:14px;font-weight:500;line-height:20px;border-radius:8px;cursor:pointer;transition:background .15s ease;background:#fff;color:#221f2e;border:1px solid #f0e9e2}.ds-btn-outline:hover{background:#fffbf7}.ds-btn-outline:focus-visible{outline:2px solid #221f2e;outline-offset:2px}.ds-btn-outline:active{background:#f0e9e2}"
+    },
+    {
+      "name": "Quick-add Button",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Round + on the corner of each product photo; adds one item to the cart.",
+      "html": "<button class=\"ds-quick-add\" aria-label=\"Add to Cart\">+</button>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-quick-add{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:24px;line-height:1;color:#fff;background:#d03f24;border:none;border-radius:9999px;box-shadow:0 2px 8px rgba(34,31,46,.25);cursor:pointer;transition:background .15s ease,transform .15s ease}.ds-quick-add:hover{background:#a8321b;transform:scale(1.05)}.ds-quick-add:focus-visible{outline:2px solid #221f2e;outline-offset:2px}.ds-quick-add:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Storefront product tile: square photo, name, price.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card__img\">Photo</div><div class=\"ds-card__body\"><h3 class=\"ds-card__name\">Garnier - Hautklar Tuchmaske Teebaumöl</h3><p class=\"ds-card__price\">1,00 €</p></div></a>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-card{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:block;width:200px;overflow:hidden;text-decoration:none;color:#221f2e;background:#fff;border:1px solid #f0e9e2;border-radius:14px;box-shadow:0 2px 12px rgba(34,31,46,.08);transition:border-color .15s ease,box-shadow .15s ease}.ds-card:hover{border-color:#d03f24;box-shadow:0 4px 16px rgba(34,31,46,.12)}.ds-card:focus-visible{outline:2px solid #d03f24;outline-offset:2px}.ds-card:active{box-shadow:0 2px 12px rgba(34,31,46,.08)}.ds-card__img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6b7280;background:#f8f4f0}.ds-card__body{padding:16px}.ds-card__name{margin:0;font-size:16px;font-weight:500}.ds-card__price{margin:4px 0 0;font-size:14px;color:#6b7280}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Search, forms and checkout fields.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search products\">",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-input{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;box-sizing:border-box;width:280px;padding:10px 12px;font-size:14px;color:#221f2e;background:#fff;border:1px solid #f0e9e2;border-radius:8px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}.ds-input:hover{border-color:#e4d9cf}.ds-input:focus-visible,.ds-input:focus{border-color:#d03f24;box-shadow:0 0 0 3px rgba(208,63,36,.2)}.ds-input:active{border-color:#d03f24}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Category filter row on the storefront.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip--active\">All</button><button class=\"ds-chip\">Haircare</button><button class=\"ds-chip\">Skincare</button></div>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-chips{display:flex;gap:8px}.ds-chip{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;padding:6px 14px;font-size:14px;font-weight:500;white-space:nowrap;border-radius:999px;border:1px solid #f0e9e2;background:#fff;color:#221f2e;cursor:pointer}.ds-chip:hover{background:#fffbf7}.ds-chip:focus-visible{outline:2px solid #d03f24;outline-offset:2px}.ds-chip:active{background:#f0e9e2}.ds-chip--active,.ds-chip--active:hover{background:#d03f24;color:#fff;border-color:#d03f24}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Order and stock status pills.",
+      "html": "<span class=\"ds-badge ds-badge--pending\">Pending</span> <span class=\"ds-badge ds-badge--fulfilled\">Fulfilled</span> <span class=\"ds-badge ds-badge--soldout\">Sold Out</span>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-badge{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;font-weight:500;border-radius:9999px}.ds-badge--pending{background:#fdefd6;color:#b45309}.ds-badge--fulfilled{background:#dcf1e4;color:#16a34a}.ds-badge--soldout{background:#e53e3e;color:#fff}"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "refersTo": "card",
+      "description": "Brand label, language and currency selects, cart with count.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#\">Product Store</a><span class=\"ds-cart\" aria-label=\"Cart, 2 items\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/></svg><span class=\"ds-cart__badge\">2</span></span></header>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-header{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:flex;align-items:center;justify-content:space-between;width:360px;padding:16px 24px;background:#fff;border-bottom:1px solid #f0e9e2}.ds-brand{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#d03f24;text-decoration:none}.ds-brand:hover{color:#a8321b}.ds-brand:focus-visible{outline:2px solid #d03f24;outline-offset:2px}.ds-brand:active{color:#a8321b}.ds-cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:#221f2e;border-radius:8px}.ds-cart:hover{color:#d03f24;background:#fbeeeb}.ds-cart__badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;font-size:11px;font-weight:600;line-height:18px;text-align:center;color:#fff;background:#d03f24;border-radius:9999px}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirms add-to-cart with a link to the cart.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span class=\"ds-toast__check\">✓</span><span class=\"ds-toast__msg\">Added to cart: Garnier - Fructis Hair Drink</span><a class=\"ds-toast__action\" href=\"#\">View cart</a></div>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-toast{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:flex;align-items:center;gap:12px;width:360px;box-sizing:border-box;padding:12px 16px;font-size:14px;color:#fff;background:#221f2e;border-radius:8px;box-shadow:0 8px 24px rgba(34,31,46,.25)}.ds-toast__check{color:#4ade80;font-weight:700}.ds-toast__msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-toast__action{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px}.ds-toast__action:hover{color:#f0e9e2}.ds-toast__action:focus-visible{outline:2px solid #fff;outline-offset:2px}.ds-toast__action:active{color:#f0e9e2}"
+    },
+    {
+      "name": "Quantity Stepper",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "One stepper for cart rows (default) and product page (--lg).",
+      "html": "<div class=\"ds-qty\" role=\"group\" aria-label=\"Quantity\"><button class=\"ds-qty__btn\" disabled aria-label=\"Decrease quantity\">−</button><output class=\"ds-qty__val\">1</output><button class=\"ds-qty__btn\" aria-label=\"Increase quantity\">+</button></div>",
+      "css": ":root{--color-primary:#d03f24;--color-primary-dark:#a8321b;--color-bg:#fffbf7;--color-surface:#ffffff;--color-border:#f0e9e2;--color-text:#221f2e;--color-text-muted:#6b7280;--color-sold-out:#e53e3e;--color-warning-text:#b45309;--color-success:#16a34a;--radius-sm:8px;--radius-md:14px;--shadow-card:0 2px 12px rgba(34,31,46,0.08);--font-sans:system-ui,\"Segoe UI\",Roboto,sans-serif}.ds-qty{font-family:system-ui,\"Segoe UI\",Roboto,sans-serif;display:inline-flex;align-items:center;overflow:hidden;border:1px solid #f0e9e2;border-radius:8px;background:#fff}.ds-qty__btn{width:40px;height:40px;padding:0;font-size:18px;line-height:1;color:#221f2e;background:none;border:none;cursor:pointer;transition:background .15s ease}.ds-qty__btn:hover:not(:disabled){background:#fffbf7}.ds-qty__btn:focus-visible{outline:2px solid #d03f24;outline-offset:-2px}.ds-qty__btn:active:not(:disabled){background:#f0e9e2}.ds-qty__btn:disabled{opacity:.4;cursor:not-allowed}.ds-qty__val{min-width:32px;font-size:14px;font-weight:500;text-align:center}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Corner Drugstore",
+    "overview": "A tidy neighbourhood drugstore: clean shelves, good light, everything priced, nothing shouting. The products are the colour. Garnier orange, Nivea blue and pastel bottles carry the visual energy, so the interface itself stays clean, efficient and neutral. Warm off-white and white surfaces, a single rust-red for action, and the device's own system font keep the chrome out of the way.\n\nThe shop has two sides that share one shelf. The storefront is browsed by buyers on phones who want to see a price and tap \"add\". The admin is used by the owner, also mostly on a phone, who wants stock, orders and margins at a glance. Both use the same tokens and components. Admin screens get denser, not different.\n\nThe system rejects **marketplace clutter**: no banner stacks, countdown deals, flashing badges or \"HOT\" stickers. It also rejects the **generic SaaS dashboard** look: no cold blue-grey chrome, no gradients, no hero metrics decorated for their own sake.",
+    "keyCharacteristics": [
+      "Warm neutral ground, white cards, one action colour.",
+      "Product photography is the only rich colour on screen.",
+      "System font throughout, with weight (500/600) rather than size doing most of the hierarchy work.",
+      "Soft, low shadows and gently rounded corners: friendly, never glossy.",
+      "Status is shown by tinted pill badges, never by full-bleed colour blocks."
+    ],
+    "rules": [
+      {
+        "name": "The One Rust Rule",
+        "body": "Drugstore Rust means \"act here\" or \"you are here\". If something is rust-red and you can't tap it or it isn't the current selection, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint, Don't Fill Rule",
+        "body": "Status badges use the status colour at 12–18% mixed into white with the full colour as text. Only Sold Out is a solid red pill, because it must read over a product photo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Text Rule",
+        "body": "Pending Amber (#f59e0b) is 2.15:1 on white and never carries text. Use Amber Text (#b45309) for words.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Over Size Rule",
+        "body": "Hierarchy steps are 0.75 → 0.875 → 1 → 1.5 → 1.875rem. Emphasis inside a step comes from weight 500 or 600, never from a new size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Keep the Name Rule",
+        "body": "Product names stay in their original wording, often German. Let them wrap; never truncate them on the product page.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shelf Rule",
+        "body": "Cards rest on the shelf; they don't hover over it. Use only the card shadow at rest, and the slightly deeper one only as hover feedback.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Drugstore Rust (#d03f24) for actions and the current selection only.",
+      "**Do** let product photos bring the colour; keep surfaces Shelf Paper (#fffbf7) and Card White (#ffffff).",
+      "**Do** use Amber Text (#b45309), not Pending Amber (#f59e0b), for any amber words.",
+      "**Do** design every screen at 375px first; the storefront grid stays at 2 columns on phones.",
+      "**Do** use the existing radii only: 8px for controls, 14px for containers, pill for chips and badges.",
+      "**Do** put the price and the main action right under the product name.",
+      "**Do** confirm cart actions with the toast instead of only changing the badge count.",
+      "**Do** turn admin table rows into stacked cards below 640px, and give row actions at least 44px of height.",
+      "**Do** reuse `.qty-control` (with `--lg` when needed) for every quantity input."
+    ],
+    "donts": [
+      "**Don't** add marketplace clutter: banner carousels, countdown timers, \"HOT/SALE\" stickers or several badges on one card.",
+      "**Don't** drift into a generic SaaS dashboard look: no blue-grey chrome, gradients or decorative stat cards.",
+      "**Don't** put white text on anything lighter than Drugstore Rust; the old coral (#ff6b4a) failed contrast at 2.82:1.",
+      "**Don't** add a second action colour; Pharmacy Teal is reserved and the WhatsApp/Messenger colours belong to their channels only.",
+      "**Don't** let any admin row (nav links, dashboard tiles, filters) run off the screen edge at 375px.",
+      "**Don't** nest buttons inside links (e.g. inside a product card link); place them as siblings.",
+      "**Don't** introduce a webfont or a new type size outside the hierarchy without updating this file.",
+      "**Don't** use `window.confirm` for destructive actions in new screens; use `ConfirmModal`."
+    ]
+  }
+}
