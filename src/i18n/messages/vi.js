@@ -303,4 +303,37 @@ export default {
     en: 'English',
     vi: 'Tiếng Việt',
   },
+
+  adminAssistant: {
+    open: 'Hỏi trợ lý',
+    title: 'Trợ lý cửa hàng',
+    close: 'Đóng trợ lý',
+    newChat: 'Cuộc trò chuyện mới',
+    intro: 'Hỏi về tồn kho, đơn hàng và doanh số của bạn. Ví dụ:',
+    examples: {
+      lowStock: 'Sản phẩm nào sắp hết hàng?',
+      expiring: 'Đơn hàng chờ nào hết hạn hôm nay?',
+      bestSellers: 'Tháng này sản phẩm nào bán chạy nhất?',
+    },
+    placeholder: 'Đặt câu hỏi…',
+    send: 'Gửi',
+    stop: 'Dừng',
+    thinking: 'Đang suy nghĩ…',
+    tools: {
+      find_products: 'Đang tìm sản phẩm…',
+      low_stock: 'Đang kiểm tra tồn kho…',
+      pending_orders: 'Đang kiểm tra đơn hàng chờ…',
+      sales_summary: 'Đang tổng hợp doanh số…',
+      purchase_history: 'Đang tra cứu giá nhập…',
+    },
+    disclaimer: 'Trợ lý chỉ đọc được dữ liệu và câu trả lời có thể sai.',
+    errors: {
+      notConfigured: 'Trợ lý chưa được cấu hình (thiếu VITE_ADMIN_CHAT_URL).',
+      signedOut: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      network: 'Không kết nối được với trợ lý. Máy chủ chat có đang chạy không?',
+      tooMany: 'Bạn hỏi quá nhiều trong thời gian ngắn. Vui lòng đợi một chút.',
+      modelUnavailable: 'Mô hình AI chưa sẵn sàng. Vui lòng thử lại sau.',
+      failed: 'Trợ lý không trả lời được. Vui lòng thử lại.',
+    },
+  },
 }
