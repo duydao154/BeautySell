@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import ProductThumb from '@/components/products/ProductThumb'
 import { useI18n } from '@/i18n/useI18n'
 import { formatPrice } from '@/utils/format'
-import { parsePrice } from '@/utils/outsideSale'
+import { clampQuantity, parsePrice } from '@/utils/outsideSale'
 
 /**
  * One product line of an outside sale. Card on phones, table row on wide screens.
@@ -9,15 +10,22 @@ import { parsePrice } from '@/utils/outsideSale'
  */
 export default function SaleLine({ line, onChange, onRemove }) {
   const { t } = useI18n()
+  // What the owner is typing; committed on blur so clearing the field doesn't snap to 1.
+  const [quantityDraft, setQuantityDraft] = useState(null)
   const price = parsePrice(line.priceText)
   const priceInvalid = price === null
   const atLimit = line.quantity >= line.freeQty
   const lineTotal = priceInvalid ? null : Math.round(price * line.quantity * 100) / 100
 
   function setQuantity(value) {
-    const parsed = Number.parseInt(value, 10)
-    const quantity = Number.isNaN(parsed) ? 1 : Math.min(Math.max(parsed, 1), line.freeQty)
-    onChange({ quantity })
+    setQuantityDraft(null)
+    onChange({ quantity: clampQuantity(value, line.freeQty) ?? line.quantity })
+  }
+
+  function handleQuantityTyping(text) {
+    setQuantityDraft(text)
+    const quantity = clampQuantity(text, line.freeQty)
+    if (quantity !== null && String(quantity) === text.trim()) onChange({ quantity })
   }
 
   return (
@@ -59,8 +67,9 @@ export default function SaleLine({ line, onChange, onRemove }) {
               type="text"
               inputMode="numeric"
               aria-label={t('outsideSale.qty')}
-              value={line.quantity}
-              onChange={(event) => setQuantity(event.target.value)}
+              value={quantityDraft ?? line.quantity}
+              onChange={(event) => handleQuantityTyping(event.target.value)}
+              onBlur={() => quantityDraft !== null && setQuantity(quantityDraft)}
               className="h-10 w-10 border-x border-[var(--color-border)] text-center text-sm font-semibold"
             />
             <button

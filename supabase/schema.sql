@@ -247,10 +247,16 @@ $_$;
 
 
 --
--- Name: create_offline_order(uuid, date, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+-- Name: create_offline_order(uuid, date, text, jsonb, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.create_offline_order(p_shop_id uuid, p_sold_on date, p_customer_name text, p_items jsonb)
+CREATE FUNCTION public.create_offline_order(
+  p_shop_id uuid,
+  p_sold_on date,
+  p_customer_name text,
+  p_items jsonb,
+  p_time_zone text default 'UTC'
+)
 returns text
 language plpgsql
 security definer
@@ -264,12 +270,20 @@ declare
   v_line record;
   v_quantity integer;
   v_reserved integer;
+  v_today date;
 begin
   if p_shop_id is null or not public.is_shop_owner(p_shop_id) then
     raise exception 'shop_not_found';
   end if;
 
-  if p_sold_on is null or p_sold_on > current_date then
+  -- "Today" is the owner's day (IANA zone from the browser), not the database's UTC day.
+  if p_time_zone is null
+    or not exists (select 1 from pg_catalog.pg_timezone_names where name = p_time_zone) then
+    raise exception 'invalid_sale_date';
+  end if;
+  v_today := (now() at time zone p_time_zone)::date;
+
+  if p_sold_on is null or p_sold_on > v_today then
     raise exception 'invalid_sale_date';
   end if;
 
@@ -313,7 +327,7 @@ begin
     nullif(trim(p_customer_name), ''),
     null,
     null,
-    case when p_sold_on = current_date then now() else (p_sold_on + time '12:00')::timestamptz end
+    case when p_sold_on = v_today then now() else (p_sold_on + time '12:00') at time zone p_time_zone end
   )
   returning id into v_order_id;
 

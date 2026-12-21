@@ -13,6 +13,8 @@ export async function createOfflineSale({ shopId, soldOn, customerName, lines })
       p_sold_on: soldOn,
       p_customer_name: customerName,
       p_items: lines.map(({ productId, quantity, price }) => ({ product_id: productId, quantity, price })),
+      // The server decides "today" and the back-dated sale time in the owner's zone, not UTC.
+      p_time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     }),
   )
 }

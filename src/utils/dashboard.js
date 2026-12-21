@@ -59,10 +59,13 @@ export function summarizeOrders(orders, now, days = 30) {
   let revenue = 0
 
   for (const order of orders) {
-    if (new Date(order.created_at) < start) continue
-    total += 1
-    if (order.status in statusCounts) statusCounts[order.status] += 1
+    if (new Date(order.created_at) >= start) {
+      total += 1
+      if (order.status in statusCounts) statusCounts[order.status] += 1
+    }
     if (order.status !== 'fulfilled') continue
+    // Revenue counts on the sale date: outside sales can be recorded long after they happened.
+    if (new Date(order.fulfilled_at ?? order.created_at) < start) continue
 
     for (const item of order.order_items ?? []) {
       const amount = Number(item.quantity) * Number(item.price_at_purchase)

@@ -136,6 +136,29 @@ select pg_temp.expect_error('unknown_channel_rejected',
   '%orders_channel_check%');
 
 -- 11. anon can't call the functions.
-select case when not has_function_privilege('anon', 'public.create_offline_order(uuid, date, text, jsonb)', 'execute')
+select case when not has_function_privilege('anon', 'public.create_offline_order(uuid, date, text, jsonb, text)', 'execute')
              and not has_function_privilege('anon', 'public.cancel_offline_order(uuid)', 'execute')
   then 'PASS offline_not_for_anon' else 'FAIL offline_not_for_anon' end;
+
+-- 12. The owner's time zone decides "today" and the back-dated sale time.
+select set_config('request.jwt.claim.sub', 'a4f3d519-331e-4927-b17c-a4bf627bd66f', false) is not null as owner_a_again \gset
+select public.create_offline_order(:SHOP_A, current_date - 3, null,
+  '[{"product_id":"aaaaaaaa-0000-0000-0000-000000000001","quantity":1,"price":1}]', 'Asia/Ho_Chi_Minh') as ref_tz \gset
+select case when fulfilled_at = ((current_date - 3) + time '12:00') at time zone 'Asia/Ho_Chi_Minh'
+  then 'PASS offline_backdated_in_owner_zone' else 'FAIL offline_backdated_in_owner_zone ' || fulfilled_at end
+from public.orders where order_reference = :'ref_tz';
+
+-- UTC+14: the owner's today may already be tomorrow in UTC; it must be accepted and stamped now().
+select public.create_offline_order(:SHOP_A, (now() at time zone 'Etc/GMT-14')::date, null,
+  '[{"product_id":"aaaaaaaa-0000-0000-0000-000000000001","quantity":1,"price":1}]', 'Etc/GMT-14') as ref_ahead \gset
+select case when fulfilled_at > now() - interval '1 minute'
+  then 'PASS offline_today_in_owner_zone' else 'FAIL offline_today_in_owner_zone ' || fulfilled_at end
+from public.orders where order_reference = :'ref_ahead';
+
+select pg_temp.expect_error('offline_bad_time_zone_rejected',
+  $q$select public.create_offline_order('13638580-6cdb-47a4-9f81-60709c7884f5', current_date, null,
+     '[{"product_id":"aaaaaaaa-0000-0000-0000-000000000001","quantity":1,"price":1}]', 'Mars/Olympus')$q$, 'invalid_sale_date');
+
+-- Rejected calls left stock alone (review: focus 3 asked for "stock unchanged").
+select case when quantity = 1 and reserved_quantity = 1 then 'PASS rejected_calls_keep_stock' else 'FAIL rejected_calls_keep_stock q=' || quantity end
+from public.products where id = :A;

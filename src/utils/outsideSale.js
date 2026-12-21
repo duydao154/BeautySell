@@ -21,3 +21,10 @@ export function todayIso() {
   const pad = (value) => String(value).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+/** Typed quantity clamped to 1..max, or null while the field is empty or not a number. */
+export function clampQuantity(text, max) {
+  const parsed = Number.parseInt(String(text ?? '').trim(), 10)
+  if (Number.isNaN(parsed)) return null
+  return Math.min(Math.max(parsed, 1), max)
+}
