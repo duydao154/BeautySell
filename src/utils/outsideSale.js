@@ -2,3 +2,22 @@
 export function freeStock(product) {
   return Math.max((product.quantity ?? 0) - (product.reserved_quantity ?? 0), 0)
 }
+
+/** Parses a typed price ("12", "12.5", "12,50"). Returns null unless it is >= 0 with at most 2 decimals. */
+export function parsePrice(text) {
+  const normalized = String(text ?? '').trim().replace(',', '.')
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
+  return Number(normalized)
+}
+
+/** Sum in cents, so totals don't drift (0.1 + 0.2). */
+export function sumMoney(values) {
+  return values.reduce((total, value) => total + Math.round(value * 100), 0) / 100
+}
+
+/** Today as 'YYYY-MM-DD' in the device's time zone. */
+export function todayIso() {
+  const now = new Date()
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
