@@ -189,6 +189,11 @@
   color: var(--color-messenger);
 }
 
+.badge-channel-offline {
+  background: color-mix(in srgb, var(--color-secondary) 15%, white);
+  color: var(--color-secondary-dark);
+}
+
 /* Typography & links */
 .text-muted {
   color: var(--color-text-muted);

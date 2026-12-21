@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AdminAssistant from '@/components/admin/AdminAssistant'
 import SuperuserShopPicker from '@/components/admin/SuperuserShopPicker'
 import LanguageSelect from '@/components/ui/LanguageSelect'
+import Toast from '@/components/ui/Toast'
 import { ShopProvider } from '@/context/ShopProvider'
 import { useAuth } from '@/hooks/useAuth'
 import { useShop } from '@/hooks/useShop'
@@ -106,6 +107,7 @@ function AdminLayoutShell() {
       </main>
 
       {shop && <AdminAssistant />}
+      <Toast />
     </div>
   )
 }

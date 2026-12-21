@@ -5,7 +5,7 @@ import { formatDate } from '@/utils/format'
 
 export default function OrderActions({ order, onRefresh, actingOrderId, onActingChange }) {
   const { t } = useI18n()
-  const { fulfilOrder, cancelOrder } = useOrderActions(onRefresh)
+  const { fulfilOrder, cancelOrder, cancelOfflineSale } = useOrderActions(onRefresh)
   const isActing = actingOrderId === order.id
 
   async function handleFulfil() {
@@ -26,12 +26,34 @@ export default function OrderActions({ order, onRefresh, actingOrderId, onActing
     }
   }
 
+  async function handleCancelSale() {
+    onActingChange?.(order.id)
+    try {
+      await cancelOfflineSale(order.id)
+    } finally {
+      onActingChange?.(null)
+    }
+  }
+
   if (order.status !== 'pending') {
+    const canCancelSale = order.channel === 'offline' && order.status === 'fulfilled'
+
     return (
       <div className="flex flex-wrap items-center gap-2">
         <OrderStatusBadge status={order.status} />
         {order.fulfilled_at && (
           <span className="text-sm text-muted">· {formatDate(order.fulfilled_at)}</span>
+        )}
+        {canCancelSale && (
+          <button
+            type="button"
+            onClick={handleCancelSale}
+            disabled={isActing}
+            className="btn btn-outline text-danger ml-auto"
+            style={{ padding: '6px 14px' }}
+          >
+            {isActing ? t('common.saving') : t('orders.cancelSale')}
+          </button>
         )}
       </div>
     )

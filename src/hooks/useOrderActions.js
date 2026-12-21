@@ -1,3 +1,4 @@
+import { cancelOfflineSale as cancelOfflineSaleRpc } from '@/utils/offlineSales'
 import { supabase } from '@/utils/supabaseClient'
 import { useI18n } from '@/i18n/useI18n'
 
@@ -23,6 +24,17 @@ export function useOrderActions(onSuccess) {
     onSuccess?.()
   }
 
+  async function cancelOfflineSale(orderId) {
+    if (!window.confirm(t('orders.cancelSaleConfirm'))) return
+    try {
+      await cancelOfflineSaleRpc(orderId)
+    } catch (error) {
+      alert(mapError(error))
+      return
+    }
+    onSuccess?.()
+  }
+
   async function expireStaleOrders() {
     const { data, error } = await supabase.rpc('expire_stale_orders')
     if (error) {
@@ -33,5 +45,5 @@ export function useOrderActions(onSuccess) {
     onSuccess?.()
   }
 
-  return { fulfilOrder, cancelOrder, expireStaleOrders }
+  return { fulfilOrder, cancelOrder, cancelOfflineSale, expireStaleOrders }
 }
