@@ -33,3 +33,6 @@ dist-ssr
 
 # Receipt-derived exports (purchase costs, private)
 exports/
+
+# Brainstorm mockups and plan-execution scratch
+.superpowers/

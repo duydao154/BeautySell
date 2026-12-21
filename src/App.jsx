@@ -9,6 +9,7 @@ import AdminCategories from '@/pages/AdminCategories'
 import AdminDashboard from '@/pages/AdminDashboard'
 import AdminLogin from '@/pages/AdminLogin'
 import AdminOrders from '@/pages/AdminOrders'
+import AdminOutsideSale from '@/pages/AdminOutsideSale'
 import AdminProductEdit from '@/pages/AdminProductEdit'
 import AdminProductNew from '@/pages/AdminProductNew'
 import AdminBulkImport from '@/pages/AdminBulkImport'
@@ -55,6 +56,7 @@ function App() {
           <Route path="products/import" element={<AdminBulkImport />} />
           <Route path="products/:id/edit" element={<AdminProductEdit />} />
           <Route path="purchases" element={<AdminPurchases />} />
+          <Route path="orders/new" element={<AdminOutsideSale />} />
           <Route path="orders" element={<AdminOrders />} />
           <Route path="categories" element={<AdminCategories />} />
         </Route>

@@ -1,6 +1,8 @@
 /** Backend RPC / DB error tokens → i18n keys (longest match first). */
 const BACKEND_ERROR_TOKENS = [
   'order_not_found_or_not_pending',
+  'sale_exceeds_free_stock',
+  'invalid_sale_date',
   'insufficient_stock',
   'order_not_found',
   'shop_not_found',

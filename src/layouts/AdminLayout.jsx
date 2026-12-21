@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AdminAssistant from '@/components/admin/AdminAssistant'
 import SuperuserShopPicker from '@/components/admin/SuperuserShopPicker'
 import LanguageSelect from '@/components/ui/LanguageSelect'
+import Toast from '@/components/ui/Toast'
 import { ShopProvider } from '@/context/ShopProvider'
 import { useAuth } from '@/hooks/useAuth'
 import { useShop } from '@/hooks/useShop'
@@ -105,7 +106,13 @@ function AdminLayoutShell() {
         <Outlet />
       </main>
 
-      {shop && <AdminAssistant />}
+      {shop && (
+        // On phones the outside-sale page has a full-width sticky Save button; keep the assistant off it.
+        <div className={pathname === '/admin/orders/new' ? 'max-lg:hidden' : undefined}>
+          <AdminAssistant />
+        </div>
+      )}
+      <Toast />
     </div>
   )
 }
