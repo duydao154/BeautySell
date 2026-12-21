@@ -12,3 +12,15 @@ test('clampQuantity returns null for an empty or non-numeric draft', () => {
   assert.equal(clampQuantity('', 10), null)
   assert.equal(clampQuantity('abc', 10), null)
 })
+
+import { effectivePrice } from '../src/utils/outsideSale.js'
+
+test('effectivePrice uses the app price when the field is left blank', () => {
+  assert.equal(effectivePrice('', 12.03), 12.03)
+  assert.equal(effectivePrice('   ', 12.03), 12.03)
+})
+
+test('effectivePrice uses a typed price, and null for an invalid one', () => {
+  assert.equal(effectivePrice('15,5', 12.03), 15.5)
+  assert.equal(effectivePrice('-1', 12.03), null)
+})

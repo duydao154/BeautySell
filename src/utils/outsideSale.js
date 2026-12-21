@@ -28,3 +28,9 @@ export function clampQuantity(text, max) {
   if (Number.isNaN(parsed)) return null
   return Math.min(Math.max(parsed, 1), max)
 }
+
+/** Price for a line: the typed price, the app price when left blank, or null when invalid. */
+export function effectivePrice(priceText, appPrice) {
+  if (String(priceText ?? '').trim() === '') return appPrice
+  return parsePrice(priceText)
+}

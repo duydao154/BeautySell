@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ProductThumb from '@/components/products/ProductThumb'
 import { useI18n } from '@/i18n/useI18n'
 import { formatPrice } from '@/utils/format'
-import { clampQuantity, parsePrice } from '@/utils/outsideSale'
+import { clampQuantity, effectivePrice } from '@/utils/outsideSale'
 
 /**
  * One product line of an outside sale. Card on phones, table row on wide screens.
@@ -12,7 +12,7 @@ export default function SaleLine({ line, onChange, onRemove }) {
   const { t } = useI18n()
   // What the owner is typing; committed on blur so clearing the field doesn't snap to 1.
   const [quantityDraft, setQuantityDraft] = useState(null)
-  const price = parsePrice(line.priceText)
+  const price = effectivePrice(line.priceText, line.appPrice)
   const priceInvalid = price === null
   const atLimit = line.quantity >= line.freeQty
   const lineTotal = priceInvalid ? null : Math.round(price * line.quantity * 100) / 100
@@ -34,11 +34,6 @@ export default function SaleLine({ line, onChange, onRemove }) {
         <ProductThumb imageUrl={line.imageUrl} name={line.name} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium leading-snug">{line.name}</p>
-          <p className="mt-0.5 text-xs text-muted">
-            {line.reserved > 0
-              ? t('outsideSale.stockDetail', { quantity: line.stockQty, reserved: line.reserved })
-              : t('outsideSale.free', { count: line.freeQty })}
-          </p>
         </div>
         <button
           type="button"
@@ -59,7 +54,7 @@ export default function SaleLine({ line, onChange, onRemove }) {
               onClick={() => setQuantity(line.quantity - 1)}
               disabled={line.quantity <= 1}
               aria-label={t('outsideSale.decrease')}
-              className="h-10 w-10 disabled:text-[var(--color-border)]"
+              className="h-10 w-10 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-text-muted)] disabled:opacity-50"
             >
               −
             </button>
@@ -77,16 +72,11 @@ export default function SaleLine({ line, onChange, onRemove }) {
               onClick={() => setQuantity(line.quantity + 1)}
               disabled={atLimit}
               aria-label={t('outsideSale.increase')}
-              className="h-10 w-10 disabled:text-[var(--color-border)]"
+              className="h-10 w-10 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-text-muted)] disabled:opacity-50"
             >
               ＋
             </button>
           </div>
-          {atLimit && line.reserved > 0 && (
-            <p className="mt-1 text-xs text-[var(--color-loss)]">
-              {t('outsideSale.onlyFree', { count: line.freeQty })}
-            </p>
-          )}
         </div>
 
         <div className="flex-1 lg:flex-none">
@@ -100,27 +90,13 @@ export default function SaleLine({ line, onChange, onRemove }) {
               type="text"
               inputMode="decimal"
               value={line.priceText}
+              placeholder={line.appPrice.toFixed(2)}
               onChange={(event) => onChange({ priceText: event.target.value })}
               aria-invalid={priceInvalid}
               className={`input pl-7 text-right font-semibold ${priceInvalid ? 'input--error' : ''}`}
             />
           </div>
-          {priceInvalid ? (
-            <p className="mt-1 text-xs text-[var(--color-loss)]">{t('outsideSale.invalidPrice')}</p>
-          ) : (
-            price !== line.appPrice && (
-              <p className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-[var(--color-warning-text)]">
-                <span>{t('outsideSale.appPrice', { price: formatPrice(line.appPrice) })}</span>
-                <button
-                  type="button"
-                  onClick={() => onChange({ priceText: line.appPrice.toFixed(2) })}
-                  className="font-medium text-[var(--color-primary)]"
-                >
-                  {t('outsideSale.useAppPrice')}
-                </button>
-              </p>
-            )
-          )}
+          {priceInvalid && <p className="mt-1 text-xs text-[var(--color-loss)]">{t('outsideSale.invalidPrice')}</p>}
         </div>
 
         <p className="min-w-16 pb-2.5 text-right text-sm font-semibold lg:pb-0 lg:pt-2.5">

@@ -7,7 +7,7 @@ import BackButton from '@/components/ui/BackButton'
 import { useShop } from '@/hooks/useShop'
 import { useI18n } from '@/i18n/useI18n'
 import { createOfflineSale } from '@/utils/offlineSales'
-import { freeStock, parsePrice, sumMoney, todayIso } from '@/utils/outsideSale'
+import { effectivePrice, freeStock, sumMoney, todayIso } from '@/utils/outsideSale'
 
 function lineFromProduct(product) {
   const appPrice = Number(product.price)
@@ -16,11 +16,10 @@ function lineFromProduct(product) {
     name: product.name,
     imageUrl: product.image_url,
     appPrice,
-    stockQty: product.quantity,
-    reserved: product.reserved_quantity ?? 0,
     freeQty: freeStock(product),
     quantity: 1,
-    priceText: appPrice.toFixed(2),
+    // Blank means the app price; the field shows it as a placeholder.
+    priceText: '',
   }
 }
 
@@ -35,7 +34,7 @@ export default function AdminOutsideSale() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const prices = lines.map((line) => parsePrice(line.priceText))
+  const prices = lines.map((line) => effectivePrice(line.priceText, line.appPrice))
   const allPricesValid = prices.every((price) => price !== null)
   const units = lines.reduce((sum, line) => sum + line.quantity, 0)
   const appTotal = sumMoney(lines.map((line) => line.appPrice * line.quantity))
