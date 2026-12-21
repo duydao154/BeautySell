@@ -34,3 +34,11 @@ export function effectivePrice(priceText, appPrice) {
   if (String(priceText ?? '').trim() === '') return appPrice
   return parsePrice(priceText)
 }
+
+/** Why the − / ＋ buttons can't be used: 'minimum' (already 1), 'stock' (no more free units), or null. */
+export function stepperBlock(quantity, freeQty) {
+  return {
+    decrease: quantity <= 1 ? 'minimum' : null,
+    increase: quantity >= freeQty ? 'stock' : null,
+  }
+}

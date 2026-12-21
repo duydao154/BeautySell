@@ -24,3 +24,11 @@ test('effectivePrice uses a typed price, and null for an invalid one', () => {
   assert.equal(effectivePrice('15,5', 12.03), 15.5)
   assert.equal(effectivePrice('-1', 12.03), null)
 })
+
+import { stepperBlock } from '../src/utils/outsideSale.js'
+
+test('stepperBlock says why each quantity button is blocked', () => {
+  assert.deepEqual(stepperBlock(1, 1), { decrease: 'minimum', increase: 'stock' })
+  assert.deepEqual(stepperBlock(2, 3), { decrease: null, increase: null })
+  assert.deepEqual(stepperBlock(3, 3), { decrease: null, increase: 'stock' })
+})

@@ -249,6 +249,8 @@ export default {
     qty: 'Qty',
     decrease: 'Decrease quantity',
     increase: 'Increase quantity',
+    stockHint: 'Only {{count}} in stock to sell, so you can’t add more.',
+    minimumHint: 'The minimum is 1. Use × to remove the product.',
     priceEach: 'Price each',
     invalidPrice: 'Enter a price of 0 or more, with at most 2 decimals.',
     lineTotal: 'Line total',

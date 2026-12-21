@@ -249,6 +249,8 @@ export default {
     qty: 'SL',
     decrease: 'Giảm số lượng',
     increase: 'Tăng số lượng',
+    stockHint: 'Chỉ còn {{count}} trong kho để bán, không thể thêm nữa.',
+    minimumHint: 'Tối thiểu là 1. Bấm × để xóa sản phẩm.',
     priceEach: 'Giá mỗi',
     invalidPrice: 'Nhập giá từ 0 trở lên, tối đa 2 chữ số thập phân.',
     lineTotal: 'Thành tiền',

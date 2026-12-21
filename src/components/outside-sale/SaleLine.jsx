@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import ProductThumb from '@/components/products/ProductThumb'
 import { useI18n } from '@/i18n/useI18n'
 import { formatPrice } from '@/utils/format'
-import { clampQuantity, effectivePrice } from '@/utils/outsideSale'
+import { clampQuantity, effectivePrice, stepperBlock } from '@/utils/outsideSale'
 
 /**
  * One product line of an outside sale. Card on phones, table row on wide screens.
@@ -14,7 +14,53 @@ export default function SaleLine({ line, onChange, onRemove }) {
   const [quantityDraft, setQuantityDraft] = useState(null)
   const price = effectivePrice(line.priceText, line.appPrice)
   const priceInvalid = price === null
-  const atLimit = line.quantity >= line.freeQty
+  const blocked = stepperBlock(line.quantity, line.freeQty)
+  // The blocked button whose reason is showing. `sticky` = opened by a tap, so it hides itself.
+  const [tip, setTip] = useState(null)
+  const tipId = useId()
+
+  useEffect(() => {
+    if (!tip?.sticky) return undefined
+    const timer = setTimeout(() => setTip(null), 2500)
+    return () => clearTimeout(timer)
+  }, [tip])
+
+  const tipText = tip && {
+    minimum: t('outsideSale.minimumHint'),
+    stock: t('outsideSale.stockHint', { count: line.freeQty }),
+  }[blocked[tip.button]]
+
+  function showTip(button, sticky) {
+    if (blocked[button]) setTip({ button, sticky })
+  }
+
+  function hideTip() {
+    setTip(null)
+  }
+
+  function step(button, delta) {
+    if (blocked[button]) {
+      showTip(button, true)
+      return
+    }
+    hideTip()
+    setQuantity(line.quantity + delta)
+  }
+
+  function stepButtonProps(button, delta) {
+    return {
+      type: 'button',
+      onClick: () => step(button, delta),
+      onMouseEnter: () => showTip(button, false),
+      onMouseLeave: () => hideTip(),
+      onBlur: () => hideTip(),
+      'aria-disabled': Boolean(blocked[button]),
+      'aria-describedby': blocked[button] ? tipId : undefined,
+      className: `h-10 w-10 ${
+        blocked[button] ? 'cursor-not-allowed bg-[var(--color-bg)] text-[var(--color-text-muted)] opacity-50' : ''
+      }`,
+    }
+  }
   const lineTotal = priceInvalid ? null : Math.round(price * line.quantity * 100) / 100
 
   function setQuantity(value) {
@@ -46,16 +92,21 @@ export default function SaleLine({ line, onChange, onRemove }) {
       </div>
 
       <div className="flex items-end gap-3 lg:contents">
-        <div>
+        <div className="relative">
           <span className="label lg:sr-only">{t('outsideSale.qty')}</span>
-          <div className="inline-flex overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)]">
-            <button
-              type="button"
-              onClick={() => setQuantity(line.quantity - 1)}
-              disabled={line.quantity <= 1}
-              aria-label={t('outsideSale.decrease')}
-              className="h-10 w-10 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-text-muted)] disabled:opacity-50"
+          {tipText && (
+            <span
+              id={tipId}
+              role="tooltip"
+              className={`absolute bottom-full z-20 mb-2 w-max max-w-56 rounded-[var(--radius-sm)] bg-[var(--color-text)] px-3 py-2 text-xs leading-snug text-white shadow-lg ${
+                tip.button === 'increase' ? 'left-10' : 'left-0'
+              }`}
             >
+              {tipText}
+            </span>
+          )}
+          <div className="inline-flex overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+            <button {...stepButtonProps('decrease', -1)} aria-label={t('outsideSale.decrease')}>
               −
             </button>
             <input
@@ -67,13 +118,7 @@ export default function SaleLine({ line, onChange, onRemove }) {
               onBlur={() => quantityDraft !== null && setQuantity(quantityDraft)}
               className="h-10 w-10 border-x border-[var(--color-border)] text-center text-sm font-semibold"
             />
-            <button
-              type="button"
-              onClick={() => setQuantity(line.quantity + 1)}
-              disabled={atLimit}
-              aria-label={t('outsideSale.increase')}
-              className="h-10 w-10 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-text-muted)] disabled:opacity-50"
-            >
+            <button {...stepButtonProps('increase', 1)} aria-label={t('outsideSale.increase')}>
               ＋
             </button>
           </div>
